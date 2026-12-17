@@ -9,14 +9,14 @@ import industries.angelic.mobrewindmm.common.entity.EntityGrottol;
 
 final class GrottolModel extends ModelBase {
 
-    private final GrottolRig rig;
+    private final ModelRig rig;
     private final ModelRenderer body, head, controller;
     private final Limb[] legs = new Limb[6];
     private final Limb[] claws = new Limb[2];
 
     GrottolModel() {
         textureWidth = textureHeight = 64;
-        rig = new GrottolRig(this);
+        rig = new ModelRig(this, ModelRig.Source.GROTTOL);
         body = rig.bone("body");
         head = rig.bone("head");
         controller = rig.bone("dieAnimController");
@@ -36,10 +36,13 @@ final class GrottolModel extends ModelBase {
         float partial = age - mob.ticksExisted;
         rig.reset();
         if (mob.deathTime > 0 || mob.getHealth() <= 0) {
-            rig.death.apply(mob.deathTime + partial);
+            rig.clip("DIE")
+                .apply(mob.deathTime + partial);
             struggle(age);
-        } else if (mob.action() > 0) rig.burrow.apply(EntityGrottol.DIG_TICKS - mob.action() + partial);
-        else if (mob.action() < 0) rig.idle.apply(EntityGrottol.IDLE_TICKS + mob.action() + partial);
+        } else if (mob.action() > 0) rig.clip("BURROW")
+            .apply(EntityGrottol.DIG_TICKS - mob.action() + partial);
+        else if (mob.action() < 0) rig.clip("IDLE")
+            .apply(EntityGrottol.IDLE_TICKS + mob.action() + partial);
 
         head.rotateAngleX += (float) Math.toRadians(pitch);
         head.rotateAngleY += (float) Math.toRadians(MathHelper.clamp_float(yaw, -30, 30));
@@ -74,7 +77,7 @@ final class GrottolModel extends ModelBase {
         final ModelRenderer joint, upper, lower, tip;
         final float sign, phase;
 
-        Limb(GrottolRig rig, String base, String end, int side, int row) {
+        Limb(ModelRig rig, String base, String end, int side, int row) {
             joint = rig.bone(base + "Joint");
             upper = rig.bone(base + "Upper");
             lower = rig.bone(base + "Lower");

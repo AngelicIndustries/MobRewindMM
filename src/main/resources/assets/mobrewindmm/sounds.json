@@ -6,5 +6,17 @@
     "mobrewindmm:entity/grottol/step3", "mobrewindmm:entity/grottol/step4"
   ]},
   "grottol.break": {"category": "hostile", "sounds": ["mobrewindmm:effects/geomancy/rock_break"]},
-  "grottol.music": {"category": "record", "sounds": [{"name": "mobrewindmm:music/black_pink", "stream": true}]}
+  "grottol.music": {"category": "record", "sounds": [{"name": "mobrewindmm:music/black_pink", "stream": true}]},
+  "naga.acidcharge": {"category": "hostile", "sounds": ["mobrewindmm:entity/naga/acid_charge"]},
+  "naga.acidhit": {"category": "hostile", "sounds": ["mobrewindmm:entity/naga/acid_hit"]},
+  "naga.acidspit": {"category": "hostile", "sounds": ["mobrewindmm:entity/naga/acid_spit"]},
+  "naga.acidspithiss": {"category": "hostile", "sounds": ["mobrewindmm:entity/naga/acid_spit_hiss"]},
+  "naga.flap1": {"category": "hostile", "sounds": ["mobrewindmm:entity/naga/flap1"]},
+  "naga.grunt3": {"category": "hostile", "sounds": ["mobrewindmm:entity/naga/grunt3"]},
+  "naga.roar1": {"category": "hostile", "sounds": ["mobrewindmm:entity/naga/roar1"]},
+  "naga.swoop": {"category": "hostile", "sounds": ["mobrewindmm:entity/naga/swoop"]},
+  "naga.roar": {"category": "hostile", "sounds": ["mobrewindmm:entity/naga/roar1", "mobrewindmm:entity/naga/roar2", "mobrewindmm:entity/naga/roar3", "mobrewindmm:entity/naga/roar4"]},
+  "naga.growl": {"category": "hostile", "sounds": ["mobrewindmm:entity/naga/growl1", "mobrewindmm:entity/naga/growl2", "mobrewindmm:entity/naga/growl3"]},
+  "naga.grunt": {"category": "hostile", "sounds": ["mobrewindmm:entity/naga/grunt1", "mobrewindmm:entity/naga/grunt2", "mobrewindmm:entity/naga/grunt3"]},
+  "naga.land": {"category": "hostile", "sounds": ["mobrewindmm:entity/misc/ground_hit2"]}
 }

@@ -11,6 +11,7 @@ import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.util.MathHelper;
 
+import org.lwjgl.opengl.GL11;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
@@ -20,6 +21,7 @@ import org.objectweb.asm.tree.IntInsnNode;
 import org.objectweb.asm.tree.LdcInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.VarInsnNode;
 
 import com.google.common.io.ByteStreams;
 
@@ -30,18 +32,40 @@ import industries.angelic.mobrewindmm.MobRewindMM;
  * The pinned jar stores this model in a class instead of a geometry file. Read literal model data
  * once, without defining the class, linking modern Minecraft or executing any of its instructions.
  */
-final class GrottolRig {
+final class ModelRig {
 
-    private static final String ENTRY = "com/bobmowzie/mowziesmobs/client/model/entity/ModelGrottol.class";
+    enum Source {
+
+        GROTTOL("Grottol", 44, 42, 35),
+        NAGA("Naga", 97, 93, 74),
+        BALL("PoisonBall", 2, 0, 2);
+
+        final String path;
+        final int parts, links, boxes;
+
+        Source(String name, int parts, int links, int boxes) {
+            path = "com/bobmowzie/mowziesmobs/client/model/entity/Model" + name + ".class";
+            this.parts = parts;
+            this.links = links;
+            this.boxes = boxes;
+        }
+    }
+
+    private final Source source;
+    private final Map<String, Clip> clips = new HashMap<>();
     private final Map<String, Bone> bones = new HashMap<>();
     private final List<Bone> all = new ArrayList<>();
-    final Clip idle = new Clip();
-    final Clip death = new Clip();
-    final Clip burrow = new Clip();
 
-    GrottolRig(ModelBase model) {
-        try (InputStream input = DepEnsurerAPI.open(MobRewindMM.MODID, "mm182", ENTRY)) {
-            if (input == null) throw new IOException("Missing " + ENTRY);
+    Clip clip(String name) {
+        Clip result = clips.get(name);
+        if (result == null) throw new IllegalStateException("Missing " + source + " animation " + name);
+        return result;
+    }
+
+    ModelRig(ModelBase model, Source source) {
+        this.source = source;
+        try (InputStream input = DepEnsurerAPI.open(MobRewindMM.MODID, "mm182", source.path)) {
+            if (input == null) throw new IOException("Missing " + source.path);
             byte[] data = ByteStreams.toByteArray(input);
             // Forge's ASM 5 rejects Java 17's header. This model uses only Java 8 constant pool tags.
             data[7] = Opcodes.V1_8;
@@ -51,16 +75,19 @@ final class GrottolRig {
                 if ("<init>".equals(method.name)) readBones(model, method);
                 if ("animate".equals(method.name) && (method.access & Opcodes.ACC_BRIDGE) == 0) readClips(method);
             }
-            if (bones.size() != 44 || idle.end != 47 || death.end != 53 || burrow.end != 60)
-                throw new IllegalStateException("Unexpected Grottol skeleton or animation lengths");
+            if (bones.size() != source.parts
+                || source == Source.GROTTOL
+                    && (clip("IDLE").end != 47 || clip("DIE").end != 53 || clip("BURROW").end != 60)
+                || source == Source.NAGA && clips.size() != 9)
+                throw new IllegalStateException("Unexpected skeleton or animation lengths for " + source);
         } catch (IOException | RuntimeException e) {
-            throw new IllegalStateException("Cannot read Grottol model data from Mowzie's Mobs 1.8.2", e);
+            throw new IllegalStateException("Cannot read " + source + " model data from Mowzie's Mobs 1.8.2", e);
         }
     }
 
     Bone bone(String name) {
         Bone part = bones.get(name);
-        if (part == null) throw new IllegalStateException("Unknown Grottol bone " + name);
+        if (part == null) throw new IllegalStateException("Unknown model bone " + name);
         return part;
     }
 
@@ -74,7 +101,7 @@ final class GrottolRig {
         for (AbstractInsnNode op : method.instructions.toArray()) {
             if (op.getOpcode() == Opcodes.PUTFIELD) {
                 FieldInsnNode field = (FieldInsnNode) op;
-                if (field.desc.endsWith("/AdvancedModelRenderer;")) {
+                if (field.desc.startsWith("L") && field.desc.endsWith("/AdvancedModelRenderer;")) {
                     AbstractInsnNode constructor = op.getPrevious();
                     Bone part = new Bone(model, (int) number(constructor, 2), (int) number(constructor, 1));
                     bones.put(field.name, part);
@@ -94,19 +121,33 @@ final class GrottolRig {
                     part.rz = number(op, 1);
                 }
                 case "addBox" -> {
-                    int w = (int) number(op, 4), h = (int) number(op, 3), d = (int) number(op, 2);
-                    if (w > 0 && h > 0 && d > 0) {
-                        bone(field(op, 8)).addBox(number(op, 7), number(op, 6), number(op, 5), w, h, d, number(op, 1));
+                    int offset = ((MethodInsnNode) op).desc.endsWith("Z)V") ? 1 : 0;
+                    int w = (int) number(op, 4 + offset), h = (int) number(op, 3 + offset),
+                        d = (int) number(op, 2 + offset);
+                    if (w + h + d > 0) {
+                        Bone part = bone(field(op, 8 + offset));
+                        if (offset == 1) part.mirror = number(op, 1) != 0;
+                        part.addBox(
+                            number(op, 7 + offset),
+                            number(op, 6 + offset),
+                            number(op, 5 + offset),
+                            w,
+                            h,
+                            d,
+                            number(op, 1 + offset));
                         boxes++;
                     }
                 }
                 case "addChild" -> {
-                    bone(field(op, 3)).addChild(bone(field(op, 1)));
+                    Bone parent = bone(field(op, 3)), child = bone(field(op, 1));
+                    child.parent = parent;
+                    parent.addChild(child);
                     links++;
                 }
             }
         }
-        if (links != 42 || boxes != 35) throw new IllegalStateException("Incomplete Grottol geometry");
+        if (links != source.links || boxes != source.boxes) throw new IllegalStateException(
+            "Incomplete geometry: " + source + " has " + links + " links and " + boxes + " boxes");
         for (Bone part : all) {
             part.x = part.rotationPointX;
             part.y = part.rotationPointY;
@@ -124,16 +165,14 @@ final class GrottolRig {
             switch (call.name) {
                 case "setAnimation" -> {
                     String name = field(op, 1);
-                    if ("IDLE_ANIMATION".equals(name)) clip = idle;
-                    else if ("DIE_ANIMATION".equals(name)) clip = death;
-                    else if ("BURROW_ANIMATION".equals(name)) clip = burrow;
-                    else throw new IllegalStateException("Unknown Grottol animation " + name);
+                    clip = new Clip();
+                    clips.put(name.replace("_ANIMATION", ""), clip);
                 }
                 case "startKeyframe", "resetKeyframe" -> {
                     pose = new ArrayList<>();
-                    clip.add((int) number(op, 1), pose);
+                    clip.add(duration(op), pose);
                 }
-                case "setStaticKeyframe" -> clip.add((int) number(op, 1), pose);
+                case "setStaticKeyframe" -> clip.add(duration(op), pose);
                 case "rotate", "move" -> pose.add(
                     new Offset(
                         bone(field(op, 4)),
@@ -143,6 +182,16 @@ final class GrottolRig {
                         number(op, 1)));
             }
         }
+    }
+
+    // The first turn of the swoop stores its length in a local, unlike the other frames.
+    private static int duration(AbstractInsnNode op) {
+        if (op.getPrevious()
+            .getOpcode() != Opcodes.ILOAD) return (int) number(op, 1);
+        int slot = ((VarInsnNode) op.getPrevious()).var;
+        for (AbstractInsnNode p = op.getPrevious(); p != null; p = p.getPrevious())
+            if (p.getOpcode() == Opcodes.ISTORE && ((VarInsnNode) p).var == slot) return (int) number(p, 1);
+        throw new IllegalStateException("Missing animation duration");
     }
 
     // Operands are literal pushes immediately before a field write or a model builder call.
@@ -167,13 +216,58 @@ final class GrottolRig {
 
     static final class Bone extends ModelRenderer {
 
-        private float x, y, z, rx, ry, rz;
+        float x, y, z, rx, ry, rz;
+        Bone parent;
+        float sx = 1, sy = 1, sz = 1;
+        boolean scaleChildren;
+
+        void stretch(float a, float b, float c) {
+            sx = a;
+            sy = b;
+            sz = c;
+        }
+
+        @Override
+        public void render(float unit) {
+            if (isHidden || !showModel) return;
+            if (sx == 1 && sy == 1 && sz == 1) {
+                super.render(unit);
+                return;
+            }
+            // Scale in bone space. The chest and throat inflate without moving their children.
+            GL11.glPushMatrix();
+            float ax = rotateAngleX, ay = rotateAngleY, az = rotateAngleZ;
+            float px = rotationPointX, py = rotationPointY, pz = rotationPointZ;
+            List<ModelRenderer> children = childModels;
+            try {
+                postRender(unit);
+                rotationPointX = rotationPointY = rotationPointZ = rotateAngleX = rotateAngleY = rotateAngleZ = 0;
+                if (!scaleChildren) childModels = null;
+                GL11.glPushMatrix();
+                try {
+                    GL11.glScalef(sx, sy, sz);
+                    super.render(unit);
+                } finally {
+                    GL11.glPopMatrix();
+                }
+                if (!scaleChildren && children != null) for (ModelRenderer child : children) child.render(unit);
+            } finally {
+                childModels = children;
+                setRotationPoint(px, py, pz);
+                rotateAngleX = ax;
+                rotateAngleY = ay;
+                rotateAngleZ = az;
+                GL11.glPopMatrix();
+            }
+        }
 
         Bone(ModelBase model, int u, int v) {
             super(model, u, v);
         }
 
         void reset() {
+            stretch(1, 1, 1);
+            scaleChildren = false;
             setRotationPoint(x, y, z);
             rotateAngleX = rx;
             rotateAngleY = ry;
@@ -251,7 +345,7 @@ final class GrottolRig {
                 }
                 previous = next;
             }
-            if (previous != null) previous.apply(1);
+            if (previous != null && tick == end) previous.apply(1);
         }
     }
 }

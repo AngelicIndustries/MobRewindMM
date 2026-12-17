@@ -4,10 +4,12 @@ import java.util.List;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemFood;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.Potion;
 import net.minecraft.util.StatCollector;
+import net.minecraftforge.common.MinecraftForge;
 
 import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
@@ -17,6 +19,7 @@ import industries.angelic.mobrewind.common.item.ItemMobSpawnEgg;
 import industries.angelic.mobrewindmm.MobRewindMM;
 import industries.angelic.mobrewindmm.common.entity.EntityGrottol;
 import industries.angelic.mobrewindmm.common.entity.EntityLantern;
+import industries.angelic.mobrewindmm.common.entity.EntityNaga;
 
 public final class MMItems {
 
@@ -45,9 +48,43 @@ public final class MMItems {
         () -> DepEnsurerAPI.isPresent(MobRewindMM.MODID, "mm182"));
     public static final ItemCapturedGrottol CAPTURED_GROTTOL = new ItemCapturedGrottol();
 
+    public static final NagaFang NAGA_FANG = new NagaFang();
+    public static final NagaDagger NAGA_DAGGER = new NagaDagger();
+    public static final ItemMobSpawnEgg NAGA_EGG = new ItemMobSpawnEgg(
+        MobRewindMM.MODID,
+        "naga",
+        0x415643,
+        0xCCB86A,
+        EntityNaga::new,
+        () -> DepEnsurerAPI.isPresent(MobRewindMM.MODID, "mm182"));
+
+    public static void recipes() {
+        GameRegistry.addRecipe(
+            new ItemStack(NAGA_DAGGER),
+            "F",
+            "I",
+            "S",
+            'F',
+            NAGA_FANG,
+            'I',
+            Items.iron_ingot,
+            'S',
+            Items.stick);
+        Item dart = GameRegistry.findItem("mowziesmobs", "dart");
+        if (dart != null && GameRegistry.findItem("mowziesmobs", "blowgun") != null) GameRegistry
+            .addRecipe(new ItemStack(dart, 8), "F", "S", "E", 'F', NAGA_FANG, 'S', Items.stick, 'E', Items.feather);
+    }
+
     private MMItems() {}
 
     public static void register() {
+        NAGA_EGG.setUnlocalizedName(MobRewindMM.MODID + ".spawn_egg_naga");
+        GameRegistry.registerItem(NAGA_EGG, "spawn_egg_naga");
+        NAGA_EGG.registerDispenserBehavior();
+        GameRegistry.registerItem(NAGA_FANG, "naga_fang");
+        GameRegistry.registerItem(NAGA_DAGGER, "naga_fang_dagger");
+        MinecraftForge.EVENT_BUS.register(NAGA_DAGGER);
+        MinecraftForge.EVENT_BUS.register(NAGA_FANG);
         LUMINOUS_JELLY.setTextureName(MobRewindMM.MODID + ":glowing_jelly");
         LUMINOUS_JELLY.setUnlocalizedName(MobRewindMM.MODID + ".glowing_jelly");
         LANTERN_EGG.setUnlocalizedName(MobRewindMM.MODID + ".spawn_egg_lantern");

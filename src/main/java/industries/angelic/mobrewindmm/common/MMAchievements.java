@@ -31,13 +31,22 @@ public final class MMAchievements {
         MMItems.CAPTURED_GROTTOL,
         GROTTOL);
 
+    public static final Achievement NAGA = new Achievement(
+        "achievement.mobrewindmm.naga",
+        "mobrewindmm.naga",
+        0,
+        3,
+        MMItems.NAGA_FANG,
+        null);
+
     private MMAchievements() {}
 
     public static void register() {
         GROTTOL.registerStat();
+        NAGA.registerStat();
         FORTUNE.registerStat();
         SILK.registerStat();
-        AchievementPage.registerAchievementPage(new AchievementPage("Mob Rewind: MM", GROTTOL, FORTUNE, SILK));
+        AchievementPage.registerAchievementPage(new AchievementPage("Mob Rewind: MM", GROTTOL, FORTUNE, SILK, NAGA));
     }
 
     public static void mine(EntityPlayer player, boolean fortune) {

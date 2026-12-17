@@ -1,0 +1,23 @@
+package industries.angelic.mobrewindmm.config;
+
+import com.gtnewhorizon.gtnhlib.config.Config;
+
+import industries.angelic.mobrewindmm.MobRewindMM;
+
+@Config(modid = MobRewindMM.MODID, category = "naga", configSubDirectory = MobRewindMM.MODID)
+@Config.Sync
+public final class NagaConfig {
+
+    @Config.Comment("Spawn weight on rocky shores. Zero disables natural Naga spawns.")
+    @Config.DefaultInt(20)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int spawnWeight = 20;
+
+    @Config.Comment("Minimum surface height before the five block lift.")
+    @Config.DefaultInt(68)
+    @Config.RangeInt(min = 0, max = 250)
+    public static int minimumY = 68;
+
+    private NagaConfig() {}
+}

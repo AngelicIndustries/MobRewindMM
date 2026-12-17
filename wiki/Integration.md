@@ -62,6 +62,10 @@ depensurer.mm182.remap = assets/mowziesmobs/textures/item/ -> assets/mobrewindmm
 the rock break sound and the rail music. The death sound lives under `effects/geomancy/` in the
 source jar. Only that sound is used from the directory.
 
+[Naga](Naga.md) adds 23 paths for the body, projectile, fang, dagger, particle sprites and sounds.
+The 41 paths in the resource pack exclude the model definitions. The client reads the Grottol,
+Naga and poison ball model data directly from the pinned jar through Dep Ensurer.
+
 Require the source on both sides from the start. Later stages need server-side structure data. A missing
 source should stop loading with a clear file request before a save opens. This avoids running an encounter
 with only part of its data. The normal Dep Ensurer build can fetch the file. Its CurseForge build needs

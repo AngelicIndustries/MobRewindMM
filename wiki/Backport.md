@@ -55,6 +55,8 @@ See the [Grottol encounter sheet](Grottol.md) for the block registry check and t
 
 ### 3. Naga
 
+See the [Naga encounter sheet](Naga.md) for attack timing, recovery, fang recipes and verification.
+
 * Spawn above suitable coastal cliffs. Implement flight, circling, attack windup, acid projectile, swoop,
   interruption, fall, grounded recovery and takeoff. Test an arrow immediately before, during and after windup.
 * Add Naga Fangs, the dagger with poison and backstab, Poison Resistance brewing and the eight-dart recipe.
