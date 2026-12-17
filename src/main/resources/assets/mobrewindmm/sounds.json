@@ -1,4 +1,10 @@
 {
   "lantern.puff": {"category": "neutral", "sounds": ["mobrewindmm:entity/lantern/puff"]},
-  "lantern.pop": {"category": "neutral", "sounds": ["mobrewindmm:entity/lantern/pop"]}
+  "lantern.pop": {"category": "neutral", "sounds": ["mobrewindmm:entity/lantern/pop"]},
+  "grottol.step": {"category": "hostile", "sounds": [
+    "mobrewindmm:entity/grottol/step1", "mobrewindmm:entity/grottol/step2",
+    "mobrewindmm:entity/grottol/step3", "mobrewindmm:entity/grottol/step4"
+  ]},
+  "grottol.break": {"category": "hostile", "sounds": ["mobrewindmm:effects/geomancy/rock_break"]},
+  "grottol.music": {"category": "record", "sounds": [{"name": "mobrewindmm:music/black_pink", "stream": true}]}
 }

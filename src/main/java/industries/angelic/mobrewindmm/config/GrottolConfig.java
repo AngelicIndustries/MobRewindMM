@@ -1,0 +1,23 @@
+package industries.angelic.mobrewindmm.config;
+
+import com.gtnewhorizon.gtnhlib.config.Config;
+
+import industries.angelic.mobrewindmm.MobRewindMM;
+
+@Config(modid = MobRewindMM.MODID, category = "grottol", configSubDirectory = MobRewindMM.MODID)
+@Config.Sync
+public final class GrottolConfig {
+
+    @Config.Comment("Natural Grottol spawn weight in caves. Set to 0 to disable natural spawning.")
+    @Config.DefaultInt(2)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int spawnWeight = 2;
+
+    @Config.Comment("Maximum height for natural Grottol spawns.")
+    @Config.DefaultInt(16)
+    @Config.RangeInt(min = 0, max = 255)
+    public static int maximumY = 16;
+
+    private GrottolConfig() {}
+}

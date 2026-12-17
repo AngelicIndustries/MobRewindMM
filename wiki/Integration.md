@@ -57,6 +57,11 @@ depensurer.mm182.remap = assets/mowziesmobs/textures/item/ -> assets/mobrewindmm
     assets/mowziesmobs/ -> assets/mobrewindmm/
 ```
 
+[Grottol](Grottol.md) adds 12 resource paths to the Lantern example above. The current list in
+`gradle.properties` includes four Grottol skins, the Captured Grottol icon, a sparkle, four footsteps,
+the rock break sound and the rail music. The death sound lives under `effects/geomancy/` in the
+source jar. Only that sound is used from the directory.
+
 Require the source on both sides from the start. Later stages need server-side structure data. A missing
 source should stop loading with a clear file request before a save opens. This avoids running an encounter
 with only part of its data. The normal Dep Ensurer build can fetch the file. Its CurseForge build needs
@@ -80,7 +85,7 @@ the official jars, `CoreScan` and `AssetMap` gave the following results on first
 | --- | --- |
 | Legacy only | Legacy stays enabled. The modern dependency is missing. |
 | Forge 1.8.2 only | The modern jar becomes `.jar.disabled` once and still resolves on restart. |
-| Legacy and Forge 1.8.2 | Only the modern jar is disabled. All six resources map under `mobrewindmm` without collisions. |
+| Legacy and Forge 1.8.2 | Only the modern jar is disabled. All six Lantern resources map under `mobrewindmm` without collisions. |
 | Legacy and NeoForge 1.8.2 | Neither matches. Both remain untouched. Keep the wrong modern build out of the Forge mods folder. |
 
 Repeat with an isolated client and dedicated server. Check clean download, offline cache,
@@ -103,7 +108,8 @@ reach Forge. The scanner test alone does not verify launch.
    per hierarchy. Sync state, start tick and necessary targets to new trackers. The server checks held item,
    cooldown, range and line of sight before applying an ability. Clients interpolate and play effects once.
 5. The Forge jar has Java models for Lantern, Grottol, Naga and Frostmaw. Their textures alone cannot animate
-   them. Build original renderers and poses. Prototype Salamander with `elokosa.geo.json` and
+   them. Use the pinned model data for original renderers. See [Grottol](Grottol.md#model-and-movement)
+   for the data reader. Prototype Salamander with `elokosa.geo.json` and
    `elokosa.animation.json` for both forms and the Howler. Check bones, expressions, layers,
    attachment points and procedural movement. Treat player animations as a separate first/third-person test.
 6. Follow Mob Rewind's `docs/ENTITY_ANIMATION_CONTRACT.md`. Its current `MobLocomotion` ancestry check

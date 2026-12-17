@@ -44,8 +44,10 @@ The first playable build includes Lantern. See the [encounter sheet](Lantern.md)
 
 ### 2. Grottol
 
-* Make the Grottol flee on foot, burrow and escape by minecart. Include the rail easter egg and Grottol block.
-  Check the normal and deepslate appearances. Map deepslate only where a compatible block exists.
+See the [Grottol encounter sheet](Grottol.md) for the block registry check and the capture loop.
+
+* Make the Grottol flee on foot, burrow and escape by minecart. Include the rail easter egg.
+  Check the normal and deepslate appearances. Use compatible deepslate blocks as additional spawn sites.
 * Test bare hands, weak tools, iron or better, Fortune and Silk Touch. Cover capture, placement, release and
   smelting a Captured Grottol into a diamond. Map blasting to a compatible furnace if present.
 * Race two players for the same capture and unload a moving cart. No duplicate drops, stranded riders or
