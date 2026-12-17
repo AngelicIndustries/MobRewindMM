@@ -1,0 +1,159 @@
+# Mob Rewind: MM integration
+
+## Dependencies and layout
+
+Follow [Sea Monsters](https://github.com/AngelicIndustries/MobRewindSeaMonsters) for the GTNH wrapper,
+Java 25 Gradle daemon, Jabel, sided proxies, GTNHLib config, game-test source set and local jar overrides.
+Use Forge 10.13.4.1614, mod ID `mobrewindmm`, package `industries.angelic.mobrewindmm`, main class
+`MobRewindMM` and display name `Mob Rewind: MM`. Require the add-on on both sides.
+
+| Dependency | Use |
+| --- | --- |
+| [Mob Rewind](https://github.com/AngelicIndustries/MobRewind) | Require the base mod. Start with `54f9a30-snapshot`. Use its mod-qualified `ItemMobSpawnEgg` constructor and `MultipartRegistry` where needed. |
+| [Behavioral](https://github.com/AngelicIndustries/Behavioral) | Start with 0.3.2. Its published dev jar has `Replacements.own`, `Behavior.builder`, both modern selectors and game tests. Sea Monsters uses newer 0.3.3 APIs locally. |
+| [Dep Ensurer](https://github.com/AngelicIndustries/DepEnsurer) | Require 0.0.1 for the early scan, declaration and resource pack. Keep the modern jar off the compile and runtime classpaths. |
+| Salamander and GTNHLib | Start with `c897c64-snapshot` and 0.12.12 respectively for animated geometry and synced config. Match the base mod's AngelLib 1.0.4 and UniMixins setup. |
+| Mowzie's Mobs 1.2.99 | Optional. Enabled with LLibrary in Adventura Arcana. Use `after:mowziesmobs` and guard integration. No compile-time dependency for registry lookups. |
+| Sea Monsters | Reference and coexistence test only. |
+
+The base snapshot's POM requests Behavioral 0.1.0. Exclude the transitive dependency and declare 0.3.2
+directly so a local Behavioral jar also works. Smoke-test the base mobs too. If binary compatibility fails, test a matched pair of local builds
+and wait for compatible published jars before pinning them in CI.
+
+Keep the Sea Monsters `-PmobRewindJar`, `-PbehavioralJar` and `-PdepEnsurerDir` options for local work.
+Do not pin unpublished APIs in CI. Register items, blocks and entities in common pre-init, then recipes,
+effects and networking, then validated spawns in post-init. Keep renderers, sound handlers, input and HUD
+in the client proxy. No new mixins planned. Put any required legacy patches in AdventuraArcanaCore with a switch.
+
+## Separate the two jars
+
+Both jars identify as `mowziesmobs`. Never set `depensurer.mm182.modId` or a loose version range.
+Dep Ensurer's `CoreScan.neutralize` disables even wrong-version matches when matching by mod ID.
+Select the modern jar by hash only. The legacy SHA-1 is `30ab9003257200003d2fd278d9e2d472551b0aab`.
+
+Apply `depensurer.gradle.kts` as in Sea Monsters. Start with these Gradle properties for [Lantern](Backport.md#1-lantern).
+The [Modrinth file](https://modrinth.com/mod/mowzies-mobs/version/acYEfsJa) and
+[CurseForge file](https://www.curseforge.com/minecraft/mc-mods/mowzies-mobs/files/7815705) gave the same SHA-1.
+
+```properties
+modId = mobrewindmm
+depensurer.version = 0.0.1
+depensurer.deps = mm182
+depensurer.mm182.name = Mowzie's Mobs 1.8.2 (Forge 1.20.1)
+depensurer.mm182.file = mowziesmobs-1.8.2.jar
+depensurer.mm182.sha1 = 25ffcd175cc03650e38e60d3cb7b3e038d9d3345
+depensurer.mm182.modrinth = BFbX9xcm:acYEfsJa
+depensurer.mm182.curseforge = 250498:mowzies-mobs:7815705
+depensurer.mm182.neutralize = true
+depensurer.mm182.side = BOTH
+depensurer.mm182.optional = false
+depensurer.mm182.include = assets/mowziesmobs/textures/entity/mmlantern.png; \
+    assets/mowziesmobs/textures/particle/glow.png; \
+    assets/mowziesmobs/textures/item/glowing_jelly.png; \
+    assets/mowziesmobs/textures/item/glowing_jelly.png.mcmeta; \
+    assets/mowziesmobs/sounds/entity/lantern/pop.ogg; \
+    assets/mowziesmobs/sounds/entity/lantern/puff.ogg
+depensurer.mm182.remap = assets/mowziesmobs/textures/item/ -> assets/mobrewindmm/textures/items/; \
+    assets/mowziesmobs/ -> assets/mobrewindmm/
+```
+
+Require the source on both sides from the start. Later stages need server-side structure data. A missing
+source should stop loading with a clear file request before a save opens. This avoids running an encounter
+with only part of its data. The normal Dep Ensurer build can fetch the file. Its CurseForge build needs
+a launcher or manual install. Prefer the Dep Ensurer store outside `mods/` when installing manually.
+
+* Add only the paths each stage uses. Longest prefix wins for item icons. Write a small 1.7.10
+  `sounds.json` pointing at the remapped OGG paths. Remapping a filename leaves references inside JSON intact.
+* Use `DepEnsurerAPI.isPresent("mobrewindmm", "mm182")` and a wrapper around `DepEnsurerAPI.open` for raw
+  entries. That method bypasses remaps and includes. Restrict it to explicit data paths, close streams and
+  cache parsed data. Never load modern classes or package upstream code, resources or extracted files.
+* Write original code. Credit [Mowzie's Mobs](https://www.curseforge.com/minecraft/mc-mods/mowzies-mobs)
+  and label the add-on unofficial. Keep the [upstream license](https://www.curseforge.com/minecraft/mc-mods/mowzies-mobs/license)
+  with the source references.
+
+### Startup matrix
+
+The declaration above passed the Dep Ensurer 0.0.1 properties generator. In isolated scans with copies of
+the official jars, `CoreScan` and `AssetMap` gave the following results on first scan and rescan.
+
+| Files present | Result before any downloader runs |
+| --- | --- |
+| Legacy only | Legacy stays enabled. The modern dependency is missing. |
+| Forge 1.8.2 only | The modern jar becomes `.jar.disabled` once and still resolves on restart. |
+| Legacy and Forge 1.8.2 | Only the modern jar is disabled. All six resources map under `mobrewindmm` without collisions. |
+| Legacy and NeoForge 1.8.2 | Neither matches. Both remain untouched. Keep the wrong modern build out of the Forge mods folder. |
+
+Repeat with an isolated client and dedicated server. Check clean download, offline cache,
+corrupt file, CurseForge missing-file prompt, resource reload, mismatched peers and reopening an existing
+legacy world. Verify the old egg, texture and sound still work. An unrecognized jar in `mods/` can still
+reach Forge. The scanner test alone does not verify launch.
+
+## Behavioral and rendering
+
+1. Follow `SeaMonstersEntities.register`. Assign stable local IDs and call
+   `Replacements.own("mobrewindmm.<id>", entityClass, BEHAVIOR)` for each living type. Keep projectiles and
+   spell helpers server-ticked. Never let the legacy mod and our brain drive the same mob.
+2. Use `Behavior.builder`, `ModernGoals.targetSelector()` and `ModernGoals.goalSelector()` for pursuit and
+   navigation. Use explicit states for telegraphs, active hit frames, interruption and recovery. Give movement
+   and look one writer each. Match goal evaluation cadence separately from per-tick timers.
+3. Use ground navigation for Grottol, free flight for Lantern and Naga, canopy checks for Elokosa and
+   clearance checks for Frostmaw. Tune selectors under `config/behavioral/mobrewindmm/`. Keep spawn,
+   dimension, boss reset, griefing and effect ID settings in synced add-on config.
+4. Persist owner UUIDs, forms, cooldowns and encounter progress in versioned NBT. Allocate DataWatcher slots
+   per hierarchy. Sync state, start tick and necessary targets to new trackers. The server checks held item,
+   cooldown, range and line of sight before applying an ability. Clients interpolate and play effects once.
+5. The Forge jar has Java models for Lantern, Grottol, Naga and Frostmaw. Their textures alone cannot animate
+   them. Build original renderers and poses. Prototype Salamander with `elokosa.geo.json` and
+   `elokosa.animation.json` for both forms and the Howler. Check bones, expressions, layers,
+   attachment points and procedural movement. Treat player animations as a separate first/third-person test.
+6. Follow Mob Rewind's `docs/ENTITY_ANIMATION_CONTRACT.md`. Its current `MobLocomotion` ancestry check
+   does not automatically cover our package. Verify a shared base or add a small opt-in API upstream if needed.
+   Test server damage and client status 2, then inspect gait and final pivots for 300 ticks after the hit.
+
+## World generation
+
+Translate biome tags to explicit 1.7.10 biomes plus configurable BiomeDictionary matches. Check block,
+light, sky and group predicates separately. These are reference spawn settings before terrain adaptation.
+
+| Mob | Weight | Group | Site |
+| --- | ---: | ---: | --- |
+| Lantern | 5 | 2-4 | Dark, non-snowy magical forest, Y >= 60. Start with Roofed Forest. |
+| Grottol | 2 | 1 | Dark covered stone, Y <= 16, outside mushroom biomes. |
+| Naga | 20 | 1-2 | Exposed rocky shore or hilly beach, Y >= 68, darkness check. |
+| Elokosa | 5 | 1 | Jungle, Y >= 60. Test pack creation separately from the initial spawn. |
+
+Read selected `data/mowziesmobs/structures/` entries from the pinned jar. Translate palettes and markers at
+runtime. Handle piece selection and rotation locally. Report unmapped states before placement.
+Use seeded triangular placement in new chunks only. Frostmaw and the grove use 25 chunk spacing
+and 8 separation with distinct salts. Preserve village exclusions where
+applicable and record the absence of pillager outposts in vanilla 1.7.10.
+
+Save site bounds and completed pieces in world data. Clip placement to the generating chunk, avoid loading
+neighbors and persist one-shot boss and loot markers. Test interrupted placement and both chunk orders.
+
+## Verification
+
+Use Mob Rewind's `docs/MOB_IMPLEMENTATION_CHECKLIST.md` and Behavioral's `wiki/Game-Tests.md`.
+The suite covers the resource source, legacy integration and [Lantern](Lantern.md#verification). The `-PlegacyMM` flag adds
+Mowzie's Mobs 1.2.99 and LLibrary 1.5.2 to the dev runtime only. The modern jar stays in Dep Ensurer.
+Run from this repo. The game-test server resets its own world in `run/gametest`.
+
+```sh
+VERSION=0.0.1 ./gradlew spotlessApply build
+VERSION=0.0.1 ./gradlew runServer -PgameTests=mm
+VERSION=0.0.1 ./gradlew runServer -PgameTests=mm -PlegacyMM
+```
+
+Use `-PgameTests=mmlantern` for just the five Lantern tests or `-PgameTests=mm.` for just the three integration tests.
+Run the legacy command with both values of `disableBarakoa` in
+`run/gametest/config/mobrewindmm/mobrewindmm.cfg`. The saved villager check runs with the switch on.
+
+### Checks for each new encounter
+
+* Unit test remaps, state transitions, tick windows, loot conditions, biome filters and structure rotation.
+  Inspect built jars and sources for upstream files, classes, nested jars and test code.
+* Use warped ticks when supported. The pinned Behavioral 0.3.2 runs in real time. Assert no foreign writes, no skipped hit windows under load, no duplicate
+  rewards and correct restart behavior. Save failed traces. Compare CPU time per tick at several mob counts.
+* Test an isolated 1.7.10 client pair with the dedicated server and compare against the same encounter on
+  1.20.1. Review screenshots and sound timing, including late joins, recoil, low FPS and resource reload.
+  Test with legacy MM and LLibrary first, then without them. Include a separate run with Sea Monsters.

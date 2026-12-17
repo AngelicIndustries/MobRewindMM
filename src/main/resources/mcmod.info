@@ -1,0 +1,21 @@
+{
+	"modListVersion": 2,
+	"modList": [{
+		"modid": "${modId}",
+		"name": "${modName}",
+		"description": "Unofficial backport of newer Mowzie's Mobs content for Mob Rewind.",
+		"version": "${modVersion}",
+		"mcversion": "${minecraftVersion}",
+		"url": "https://github.com/AngelicIndustries/MobRewindMM",
+		"updateUrl": "",
+		"authorList": ["Angelic Industries"],
+		"credits": "Mowzie's Mobs - https://www.curseforge.com/minecraft/mc-mods/mowzies-mobs",
+		"logoFile": "",
+		"screenshots": [],
+		"parent": "",
+		"requiredMods": ["mobrewind", "behavioral", "salamander", "depensurer", "gtnhlib"],
+		"dependencies": ["mobrewind", "behavioral", "salamander", "depensurer", "gtnhlib"],
+		"dependants": [],
+		"useDependencyInformation": false
+	}]
+}

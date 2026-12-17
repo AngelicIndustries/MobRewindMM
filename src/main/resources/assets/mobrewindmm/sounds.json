@@ -1,0 +1,4 @@
+{
+  "lantern.puff": {"category": "neutral", "sounds": ["mobrewindmm:entity/lantern/puff"]},
+  "lantern.pop": {"category": "neutral", "sounds": ["mobrewindmm:entity/lantern/pop"]}
+}

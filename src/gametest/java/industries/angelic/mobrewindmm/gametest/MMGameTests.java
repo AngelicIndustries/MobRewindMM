@@ -1,0 +1,150 @@
+package industries.angelic.mobrewindmm.gametest;
+
+import java.io.IOException;
+import java.io.InputStream;
+
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityList;
+import net.minecraft.entity.EntityLiving;
+import net.minecraft.entity.EnumCreatureType;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
+import net.minecraft.world.biome.BiomeGenBase;
+import net.minecraft.world.chunk.Chunk;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.living.LivingSpawnEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.world.ChunkDataEvent;
+import net.minecraftforge.event.world.ChunkEvent;
+
+import cpw.mods.fml.common.Loader;
+import cpw.mods.fml.common.Mod;
+import cpw.mods.fml.common.event.FMLInitializationEvent;
+import cpw.mods.fml.common.eventhandler.Event;
+import cpw.mods.fml.common.registry.EntityRegistry;
+import cpw.mods.fml.common.registry.GameRegistry;
+import industries.angelic.behavioral.gametest.GameTest;
+import industries.angelic.behavioral.gametest.GameTests;
+import industries.angelic.behavioral.gametest.TestContext;
+import industries.angelic.depensurer.api.DepEnsurerAPI;
+import industries.angelic.mobrewindmm.config.MMConfig;
+
+@Mod(
+    modid = "mobrewindmmgametests",
+    name = "Mob Rewind: MM game tests",
+    version = "1",
+    dependencies = "required-after:mobrewindmm")
+public final class MMGameTests {
+
+    @Mod.EventHandler
+    public void init(FMLInitializationEvent event) {
+        GameTests.register(MMGameTests.class);
+        GameTests.register(MMLanternGameTests.class);
+    }
+
+    @GameTest(description = "The modern jar supplies resources without loading as a mod")
+    public static void resourceSource(TestContext t) throws IOException {
+        for (String entry : new String[] { "textures/entity/mmlantern.png", "textures/particle/glow.png",
+            "geo/elokosa.geo.json", "structures/umvuthana/umvuthi_throne.nbt" }) {
+            String prefix = entry.startsWith("structures/") ? "data/" : "assets/";
+            try (InputStream stream = DepEnsurerAPI.open("mobrewindmm", "mm182", prefix + "mowziesmobs/" + entry)) {
+                t.check(stream != null && stream.read() >= 0, "missing " + entry);
+            }
+        }
+        t.sequence()
+            .succeed();
+    }
+
+    @GameTest(description = "Legacy spawns obey the Barakoa switch and preserve non-tribe mobs")
+    public static void legacySpawns(TestContext t) {
+        if (!Loader.isModLoaded("mowziesmobs")) {
+            t.check(
+                !EntityList.stringToClassMapping.containsKey("mowziesmobs.TribeLeader"),
+                "unexpected legacy registration");
+            t.sequence()
+                .succeed();
+            return;
+        }
+        boolean disabled = MMConfig.disableBarakoa;
+        EntityPlayer player = t.player("EggTester", 3, 3)
+            .entity();
+        Item egg = GameRegistry.findItem("mowziesmobs", "spawnEgg");
+        t.check(egg != null, "legacy spawn egg not registered");
+        for (String name : new String[] { "TribesmanHunter", "TribesmanElite", "TribesmanVillager", "TribeLeader",
+            "Foliaath", "FerrousWroughtnaut" }) {
+            EntityLiving mob = create(t, name);
+            boolean blocked = disabled && name.startsWith("Tribe");
+            LivingSpawnEvent.CheckSpawn event = new LivingSpawnEvent.CheckSpawn(mob, t.world(), 0, 64, 0);
+            MinecraftForge.EVENT_BUS.post(event);
+            if (blocked) t.check(event.getResult() == Event.Result.DENY, "spawn check allowed " + name);
+            int id = EntityRegistry.instance()
+                .lookupModSpawn(mob.getClass(), false)
+                .getModEntityId();
+            player.inventory.mainInventory[player.inventory.currentItem] = new ItemStack(egg, 1, id);
+            for (PlayerInteractEvent.Action action : new PlayerInteractEvent.Action[] {
+                PlayerInteractEvent.Action.RIGHT_CLICK_BLOCK, PlayerInteractEvent.Action.RIGHT_CLICK_AIR }) {
+                PlayerInteractEvent use = new PlayerInteractEvent(player, action, 0, 64, 0, 1, t.world());
+                t.check(MinecraftForge.EVENT_BUS.post(use) == blocked, "wrong egg handling for " + name + " " + action);
+            }
+            boolean spawned = t.world()
+                .spawnEntityInWorld(mob);
+            t.check(spawned != blocked, "wrong join result for " + name);
+            if (spawned) mob.setDead();
+            if (blocked) {
+                EntityLiving forced = create(t, name);
+                forced.forceSpawn = true;
+                t.world()
+                    .spawnEntityInWorld(forced);
+                t.check(forced.isDead, "forced spawn survived for " + name);
+            }
+        }
+        Class<?> elite = (Class<?>) EntityList.stringToClassMapping.get("mowziesmobs.TribesmanElite");
+        for (BiomeGenBase.SpawnListEntry entry : BiomeGenBase.savanna.getSpawnableList(EnumCreatureType.monster)) {
+            t.check(!disabled || entry.entityClass != elite, "elite remains in the biome");
+        }
+        t.sequence()
+            .succeed();
+    }
+
+    private static EntityLiving create(TestContext t, String name) {
+        Entity mob = EntityList.createEntityByName("mowziesmobs." + name, t.world());
+        t.check(mob instanceof EntityLiving, "missing " + name);
+        mob.setPosition(t.x(0), t.y(1), t.z(0));
+        return (EntityLiving) mob;
+    }
+
+    @GameTest(description = "Disabled Barakoa survive repeated chunk saves without collisions or duplicate entities")
+    public static void preserveSavedMob(TestContext t) {
+        if (MMConfig.disableBarakoa && Loader.isModLoaded("mowziesmobs")) {
+            EntityLiving mob = create(t, "TribesmanVillager");
+            mob.setCustomNameTag("Saved");
+            Chunk chunk = new Chunk(t.world(), ((int) Math.floor(mob.posX)) >> 4, ((int) Math.floor(mob.posZ)) >> 4);
+            chunk.addEntity(mob);
+            t.world()
+                .addLoadedEntities(chunk.entityLists[mob.chunkCoordY]);
+            t.check(!t.world().loadedEntityList.contains(mob), "saved mob joined the world");
+            MinecraftForge.EVENT_BUS.post(new ChunkEvent.Load(chunk));
+            t.check(!chunk.entityLists[mob.chunkCoordY].contains(mob), "ghost collision");
+            for (int i = 0; i < 2; i++) {
+                NBTTagCompound root = new NBTTagCompound();
+                NBTTagCompound level = new NBTTagCompound();
+                root.setTag("Level", level);
+                NBTTagList entities = new NBTTagList();
+                entities.appendTag(new NBTTagCompound());
+                level.setTag("Entities", entities);
+                MinecraftForge.EVENT_BUS.post(new ChunkDataEvent.Save(chunk, root));
+                t.check(entities.tagCount() == 2, "wrong saved entity count");
+                Entity restored = EntityList.createEntityFromNBT(entities.getCompoundTagAt(1), t.world());
+                t.check(
+                    restored instanceof EntityLiving && mob.getUniqueID()
+                        .equals(restored.getUniqueID()) && "Saved".equals(((EntityLiving) restored).getCustomNameTag()),
+                    "saved villager changed");
+            }
+        }
+        t.sequence()
+            .succeed();
+    }
+}
