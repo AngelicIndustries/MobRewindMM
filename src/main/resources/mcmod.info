@@ -3,7 +3,7 @@
 	"modList": [{
 		"modid": "${modId}",
 		"name": "${modName}",
-		"description": "Unofficial backport of newer Mowzie's Mobs content for Mob Rewind.",
+		"description": "Unofficial backport of newer Mowzie's Mobs content for Minecraft 1.7.10.",
 		"version": "${modVersion}",
 		"mcversion": "${minecraftVersion}",
 		"url": "https://github.com/AngelicIndustries/MobRewindMM",
@@ -13,8 +13,8 @@
 		"logoFile": "",
 		"screenshots": [],
 		"parent": "",
-		"requiredMods": ["mobrewind", "behavioral", "salamander", "depensurer", "gtnhlib"],
-		"dependencies": ["mobrewind", "behavioral", "salamander", "depensurer", "gtnhlib"],
+		"requiredMods": ["angellib", "behavioral", "salamander", "depensurer", "gtnhlib"],
+		"dependencies": ["angellib", "behavioral", "salamander", "depensurer", "gtnhlib"],
 		"dependants": [],
 		"useDependencyInformation": false
 	}]

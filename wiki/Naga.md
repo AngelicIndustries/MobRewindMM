@@ -58,8 +58,12 @@ at its original length during turns.
 
 The flight controller uses Behavioral on 1.7.10. It checks the swept path to an orbit destination
 and picks another if blocked. Modern flying navigation and the modern melee cooldown are absent
-on this version. The dagger uses 1.7.10 sword hit timing. Brewing uses Mob Rewind's Poison
-Resistance effect with a custom potion tag to distinguish the fang recipe.
+on this version. The dagger uses 1.7.10 sword hit timing.
+
+Fang potions have a custom tag to distinguish the recipe. MM shares Poison Resistance with
+Mob Rewind when installed. Otherwise MM registers the effect at `naga.poisonResistancePotionId`
+(default `28`). Match the ID on the client and server. Keep the same ID when adding or removing
+Mob Rewind so existing bottles still grant Poison Resistance.
 
 ## Verification
 

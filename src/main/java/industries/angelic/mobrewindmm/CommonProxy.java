@@ -37,6 +37,7 @@ import industries.angelic.mobrewindmm.common.entity.LanternFlight;
 import industries.angelic.mobrewindmm.common.entity.NagaFlight;
 import industries.angelic.mobrewindmm.common.item.MMItems;
 import industries.angelic.mobrewindmm.common.item.MoonPaw;
+import industries.angelic.mobrewindmm.common.item.PoisonResistance;
 import industries.angelic.mobrewindmm.common.savanna.Savanna;
 import industries.angelic.mobrewindmm.common.savanna.Umvuthana;
 import industries.angelic.mobrewindmm.common.wrought.Wrought;
@@ -80,6 +81,7 @@ public class CommonProxy {
             .registerModEntity(EntityElokosaHowler.class, "elokosa_howler", 9, MobRewindMM.instance, 128, 1, true);
         Replacements.own(MobRewindMM.MODID + ".elokosa", EntityElokosa.class, ElokosaBrain.BEHAVIOR);
         Replacements.own(MobRewindMM.MODID + ".elokosa_howler", EntityElokosaHowler.class, ElokosaBrain.BEHAVIOR);
+        PoisonResistance.register();
         MoonPaw.register();
         PawUse.register();
         ClawedLog.register();

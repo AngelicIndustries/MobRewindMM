@@ -5,25 +5,25 @@
 Follow [Sea Monsters](https://github.com/AngelicIndustries/MobRewindSeaMonsters) for the GTNH wrapper,
 Java 25 Gradle daemon, Jabel, sided proxies, GTNHLib config, game-test source set and local jar overrides.
 Use Forge 10.13.4.1614, mod ID `mobrewindmm`, package `industries.angelic.mobrewindmm`, main class
-`MobRewindMM` and display name `Mob Rewind: MM`. Require the add-on on both sides.
+`MobRewindMM` and display name `Mob Rewind: MM`. Install MM on both sides.
 
 | Dependency | Use |
 | --- | --- |
-| [Mob Rewind](https://github.com/AngelicIndustries/MobRewind) | Require the base mod. Start with `54f9a30-snapshot`. Use its mod-qualified `ItemMobSpawnEgg` constructor and `MultipartRegistry` where needed. |
+| [Mob Rewind](https://github.com/AngelicIndustries/MobRewind) | Optional. MM uses its Poison Resistance for [Naga fang brewing](Naga.md) when available. MM registers its own spawn eggs in either setup. |
 | [Behavioral](https://github.com/AngelicIndustries/Behavioral) | Start with 0.3.2. Its published dev jar has `Replacements.own`, `Behavior.builder`, both modern selectors and game tests. Sea Monsters uses newer 0.3.3 APIs locally. |
 | [Dep Ensurer](https://github.com/AngelicIndustries/DepEnsurer) | Require 0.0.1 for the early scan, declaration and resource pack. Keep the modern jar off the compile and runtime classpaths. |
-| Salamander and GTNHLib | Start with `c897c64-snapshot` and 0.12.12 respectively for animated geometry and synced config. Match the base mod's AngelLib 1.0.4 and UniMixins setup. |
+| Salamander and GTNHLib | Start with `c897c64-snapshot` and 0.12.12 respectively for animated geometry and synced config. |
+| AngelLib and UniMixins | Install AngelLib 1.0.4 or newer and UniMixins on both sides. |
 | Mowzie's Mobs 1.2.99 | Optional. Enabled with LLibrary in Adventura Arcana. Compile against both jars for the [Wroughtnaut hooks](Backport.md#ferrous-wroughtnaut). Only load those hooks with the legacy mod present. |
 | AnExtraTouch | Optional client integration for [Frostmaw camera shake](Frostmaw.md#camera-shake), Wroughtnaut impacts and axe slams. Compile against the c49b5f4 snapshot. |
 | Uralte Zauber | Optional on both sides. Compile against the a3d53f4 statue API. Use a build with the player camera fix. |
 | [Past Footsteps](https://github.com/AngelicIndustries/PastFootsteps) | Optional client integration for [scorched tracks](Savanna.md#sunlight-and-footprints). Compile against 0.0.1. Use a build with ContactEvents.replaceFootprint to replace the ordinary shoe decal. |
 | Sea Monsters | Reference and coexistence test only. |
 
-The base snapshot's POM requests Behavioral 0.1.0. Exclude the transitive dependency and declare 0.3.2
-directly so a local Behavioral jar also works. Smoke-test the base mobs too. If binary compatibility fails, test a matched pair of local builds
-and wait for compatible published jars before pinning them in CI.
+The default build and dev game run without Mob Rewind. Use `-PwithMobRewind` to test with
+`54f9a30-snapshot` or `-PmobRewindJar=/path/to/dev.jar` for a local build. Both options affect
+only the dev runtime. Use `-PbehavioralJar` and `-PdepEnsurerDir` for local overrides.
 
-Keep the Sea Monsters `-PmobRewindJar`, `-PbehavioralJar` and `-PdepEnsurerDir` options for local work.
 Do not pin unpublished APIs in CI. Register items, blocks and entities in common pre-init, then recipes,
 effects and networking, then validated spawns in post-init. Keep renderers, sound handlers, input and HUD
 in the client proxy. With Uralte Zauber installed, its Ice Statue handles full freezes, including
@@ -83,7 +83,7 @@ a launcher or manual install. Prefer the Dep Ensurer store outside `mods/` when 
   entries. That method bypasses remaps and includes. Restrict it to explicit data paths, close streams and
   cache parsed data. Never load modern classes or package upstream code, resources or extracted files.
 * Write original code. Credit [Mowzie's Mobs](https://www.curseforge.com/minecraft/mc-mods/mowzies-mobs)
-  and label the add-on unofficial. Keep the [upstream license](https://www.curseforge.com/minecraft/mc-mods/mowzies-mobs/license)
+  and label the backport unofficial. Keep the [upstream license](https://www.curseforge.com/minecraft/mc-mods/mowzies-mobs/license)
   with the source references.
 
 ### Startup matrix
@@ -113,7 +113,7 @@ reach Forge. The scanner test alone does not verify launch.
    and look one writer each. Match goal evaluation cadence separately from per-tick timers.
 3. Use ground navigation for Grottol, free flight for Lantern and Naga, canopy checks for Elokosa and
    clearance checks for Frostmaw. Tune selectors under `config/behavioral/mobrewindmm/`. Keep spawn,
-   dimension, boss reset, griefing and effect ID settings in synced add-on config.
+   dimension, boss reset, griefing and effect ID settings in the MM config.
 4. Persist owner UUIDs, forms, cooldowns and encounter progress in versioned NBT. Allocate DataWatcher slots
    per hierarchy. Sync state, start tick and necessary targets to new trackers. The server checks held item,
    cooldown, range and line of sight before applying an ability. Clients interpolate and play effects once.
@@ -158,6 +158,7 @@ Run from this repo. The game-test server resets its own world in `run/gametest`.
 VERSION=0.0.1 ./gradlew spotlessApply build
 VERSION=0.0.1 ./gradlew runServer -PgameTests=mm
 VERSION=0.0.1 ./gradlew runServer -PgameTests=mm -PlegacyMM
+VERSION=0.0.1 ./gradlew runServer -PgameTests=mm -PlegacyMM -PwithMobRewind
 ```
 
 Use `-PgameTests=mmlantern` for just the five Lantern tests or `-PgameTests=mm.` for just the three integration tests.

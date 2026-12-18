@@ -72,8 +72,8 @@ The ends use the 1.7.10 jungle log texture because vanilla lacks stripped logs.
 
 The server checks cover spawn conditions, leader death, unload and reattachment, despawn, form changes,
 saved health and action frames, eight moon phases, fleeing, clinging, stalking, pouncing, combos,
-paw range, charges, cooldown and Fragility. The Eclipse check saves and restores Speed and
-Mob Rewind's Mosquito Repellent.
+paw range, charges, cooldown and Fragility. With Mob Rewind installed, the Eclipse check
+saves and restores Speed and Mosquito Repellent.
 
 Client checks cover a summoned pack, the two transformations, a new moon, a paw cast and a survival fight.
 Compare lateral and backward movement, night tail physics and particle motion against the reference.

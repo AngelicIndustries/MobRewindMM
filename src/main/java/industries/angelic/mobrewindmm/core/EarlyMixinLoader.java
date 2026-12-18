@@ -1,7 +1,7 @@
 package industries.angelic.mobrewindmm.core;
 
+import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
@@ -19,12 +19,16 @@ public final class EarlyMixinLoader extends AngelEarlyMixinLoader {
 
     @Override
     public List<String> getMixins(Set<String> loadedCoreMods) {
-        if (!FMLLaunchHandler.side()
-            .isClient()) return Collections.singletonList("minecraft.MixinEclipse");
-        return Arrays.asList(
-            "minecraft.MixinEclipse",
-            "minecraft.client.MixinFrozenLook",
-            "minecraft.client.MixinAxePose",
-            "minecraft.client.MixinFrozenMovement");
+        List<String> mixins = new ArrayList<>();
+        mixins.add("minecraft.MixinPotionCapacity");
+        mixins.add("minecraft.MixinPotionEffects");
+        if (FMLLaunchHandler.side()
+            .isClient())
+            mixins.addAll(
+                Arrays.asList(
+                    "minecraft.client.MixinFrozenLook",
+                    "minecraft.client.MixinAxePose",
+                    "minecraft.client.MixinFrozenMovement"));
+        return mixins;
     }
 }

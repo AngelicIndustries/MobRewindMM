@@ -13,7 +13,7 @@ import cpw.mods.fml.common.event.FMLPreInitializationEvent;
     name = "Mob Rewind: MM",
     version = Tags.VERSION,
     acceptedMinecraftVersions = "[1.7.10]",
-    dependencies = "required-after:mobrewind;required-after:behavioral@[0.3.2,);required-after:salamander;"
+    dependencies = "after:mobrewind;required-after:angellib@[1.0.4,);required-after:behavioral@[0.3.2,);required-after:salamander;"
         + "required-after:depensurer@[0.0.1,);required-after:gtnhlib;after:mowziesmobs;after:anextratouch;after:uraltezauber;after:pastfootsteps")
 public final class MobRewindMM {
 

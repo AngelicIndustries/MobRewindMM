@@ -15,9 +15,8 @@ import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.registry.EntityRegistry;
 import cpw.mods.fml.common.registry.GameRegistry;
 import industries.angelic.behavioral.host.Replacements;
-import industries.angelic.depensurer.api.DepEnsurerAPI;
-import industries.angelic.mobrewind.common.item.ItemMobSpawnEgg;
 import industries.angelic.mobrewindmm.MobRewindMM;
+import industries.angelic.mobrewindmm.common.item.MMSpawnEgg;
 import industries.angelic.mobrewindmm.config.MMConfig;
 
 public final class Savanna {
@@ -55,17 +54,7 @@ public final class Savanna {
         int shell, int spots) {
         EntityRegistry.registerModEntity(type, name, id, MobRewindMM.instance, 128, 1, true);
         Replacements.own("mobrewindmm." + name, type, GroveBrain.behavior());
-        if (spawn == null) return;
-        ItemMobSpawnEgg egg = new ItemMobSpawnEgg(
-            MobRewindMM.MODID,
-            name,
-            shell,
-            spots,
-            spawn::apply,
-            () -> DepEnsurerAPI.isPresent(MobRewindMM.MODID, "mm182"));
-        egg.setUnlocalizedName("mobrewindmm.spawn_egg_" + name);
-        GameRegistry.registerItem(egg, "spawn_egg_" + name);
-        egg.registerDispenserBehavior();
+        if (spawn != null) new MMSpawnEgg(name, shell, spots, spawn).register();
     }
 
     static boolean patrols() {

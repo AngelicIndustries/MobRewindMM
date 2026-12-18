@@ -8,6 +8,8 @@ import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemPotion;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.event.brewing.PotionBrewEvent;
@@ -15,7 +17,6 @@ import net.minecraftforge.event.brewing.PotionBrewEvent;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import industries.angelic.mobrewind.common.item.CentipedeBrewing;
 
 public final class NagaFang extends Item {
 
@@ -49,12 +50,16 @@ public final class NagaFang extends Item {
     }
 
     private static ItemStack bottle(int metadata) {
-        ItemStack result = CentipedeBrewing.potion((metadata & LONG) == 0 ? 3600 : 9600);
-        result.setItemDamage(metadata);
+        ItemStack result = new ItemStack(Items.potionitem, 1, metadata);
+        PotionEffect resistance = PoisonResistance.create((metadata & LONG) == 0 ? 3600 : 9600);
+        NBTTagList effects = new NBTTagList();
+        effects.appendTag(resistance.writeCustomPotionEffectToNBT(new NBTTagCompound()));
+        result.setTagInfo("CustomPotionEffects", effects);
         result.getTagCompound()
             .setBoolean("MMNaga", true);
-        if (ItemPotion.isSplash(metadata))
-            result.setStackDisplayName(StatCollector.translateToLocal("item.mobrewindmm.naga_splash.name"));
+        String name = ItemPotion.isSplash(metadata) ? "item.mobrewindmm.naga_splash.name"
+            : "item.mobrewindmm.naga_potion.name";
+        result.setStackDisplayName(StatCollector.translateToLocal(name));
         return result;
     }
 

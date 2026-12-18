@@ -19,5 +19,11 @@ public final class NagaConfig {
     @Config.RangeInt(min = 0, max = 250)
     public static int minimumY = 68;
 
+    @Config.Comment("Poison Resistance ID when Mob Rewind does not supply the effect. Match on client and server.")
+    @Config.DefaultInt(28)
+    @Config.RangeInt(min = 1, max = 127)
+    @Config.RequiresMcRestart
+    public static int poisonResistancePotionId = 28;
+
     private NagaConfig() {}
 }

@@ -1,7 +1,7 @@
 # Mob Rewind: MM
 
-Backport the missing content from [Mowzie's Mobs](https://www.curseforge.com/minecraft/mc-mods/mowzies-mobs)
-to Forge 1.7.10 as an unofficial [Mob Rewind](https://github.com/AngelicIndustries/MobRewind) add-on.
+An unofficial backport of newer [Mowzie's Mobs](https://www.curseforge.com/minecraft/mc-mods/mowzies-mobs)
+content to Forge 1.7.10. [Mob Rewind](https://github.com/AngelicIndustries/MobRewind) is optional.
 
 * [Backport plan](Backport.md) covers the content gap, build order and tests for each encounter.
 * [Lantern](Lantern.md) covers flight, spawning, Luminous Jelly, rendering and tests.

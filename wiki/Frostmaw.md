@@ -44,14 +44,14 @@ block has replaced the ice.
 With Uralte Zauber installed, Frostmaw's breath, ice balls and the Ice Crystal turn players and
 mobs into its Ice Statues. The freeze still lasts `freezeDuration` ticks by default. Uralte Zauber
 handles the ice skin, movement, buoyancy and hits that chip away the ice. Fire, logout and dimension
-changes can end a Mob Rewind freeze early. These rules leave other ice and stone spells alone.
+changes can end a Frostmaw freeze early. These rules leave other ice and stone spells alone.
 
-Without Uralte Zauber, Mob Rewind uses its own freeze controller, ice layer and HUD icon.
+Without Uralte Zauber, MM uses its own freeze controller, ice layer and HUD icon.
 
 ## Camera shake
 
 Install AnExtraTouch on the client to enable positional shakes. Its Camera Overhaul and sound
-shakes settings must both be on. The encounter also works without AnExtraTouch. The add-on
+shakes settings must both be on. The encounter also works without AnExtraTouch. MM
 does not change your camera configuration.
 
 | Sound | Origin | Radius | Duration |
