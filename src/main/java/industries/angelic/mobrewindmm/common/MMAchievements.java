@@ -39,14 +39,32 @@ public final class MMAchievements {
         MMItems.NAGA_FANG,
         null);
 
+    public static final Achievement FROSTMAW = new Achievement(
+        "achievement.mobrewindmm.frostmaw",
+        "mobrewindmm.frostmaw",
+        4,
+        3,
+        MMItems.ICE_CRYSTAL,
+        null).setSpecial();
+    public static final Achievement THEFT = new Achievement(
+        "achievement.mobrewindmm.theft",
+        "mobrewindmm.theft",
+        4,
+        1,
+        MMItems.ICE_CRYSTAL,
+        null);
+
     private MMAchievements() {}
 
     public static void register() {
         GROTTOL.registerStat();
         NAGA.registerStat();
+        FROSTMAW.registerStat();
+        THEFT.registerStat();
         FORTUNE.registerStat();
         SILK.registerStat();
-        AchievementPage.registerAchievementPage(new AchievementPage("Mob Rewind: MM", GROTTOL, FORTUNE, SILK, NAGA));
+        AchievementPage.registerAchievementPage(
+            new AchievementPage("Mob Rewind: MM", GROTTOL, FORTUNE, SILK, NAGA, FROSTMAW, THEFT));
     }
 
     public static void mine(EntityPlayer player, boolean fortune) {

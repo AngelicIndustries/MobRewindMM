@@ -6,8 +6,10 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemFood;
+import net.minecraft.item.ItemRecord;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.Potion;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.MinecraftForge;
 
@@ -17,6 +19,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 import industries.angelic.depensurer.api.DepEnsurerAPI;
 import industries.angelic.mobrewind.common.item.ItemMobSpawnEgg;
 import industries.angelic.mobrewindmm.MobRewindMM;
+import industries.angelic.mobrewindmm.common.entity.EntityFrostmaw;
 import industries.angelic.mobrewindmm.common.entity.EntityGrottol;
 import industries.angelic.mobrewindmm.common.entity.EntityLantern;
 import industries.angelic.mobrewindmm.common.entity.EntityNaga;
@@ -58,6 +61,23 @@ public final class MMItems {
         EntityNaga::new,
         () -> DepEnsurerAPI.isPresent(MobRewindMM.MODID, "mm182"));
 
+    public static final ItemMobSpawnEgg FROSTMAW_EGG = new ItemMobSpawnEgg(
+        MobRewindMM.MODID,
+        "frostmaw",
+        0xf7faff,
+        0xafcdff,
+        EntityFrostmaw::new,
+        () -> DepEnsurerAPI.isPresent(MobRewindMM.MODID, "mm182"));
+    public static final IceCrystal ICE_CRYSTAL = new IceCrystal();
+    public static final Item PETIOLE = new ItemRecord("mobrewindmm:petiole") {
+
+        @Override
+        public ResourceLocation getRecordResource(String name) {
+            return new ResourceLocation(MobRewindMM.MODID, "records.petiole");
+        }
+    }.setUnlocalizedName("mobrewindmm.music_disc_petiole")
+        .setTextureName("mobrewindmm:music_disc_petiole");
+
     public static void recipes() {
         GameRegistry.addRecipe(
             new ItemStack(NAGA_DAGGER),
@@ -78,6 +98,11 @@ public final class MMItems {
     private MMItems() {}
 
     public static void register() {
+        FROSTMAW_EGG.setUnlocalizedName("mobrewindmm.spawn_egg_frostmaw");
+        GameRegistry.registerItem(FROSTMAW_EGG, "spawn_egg_frostmaw");
+        FROSTMAW_EGG.registerDispenserBehavior();
+        GameRegistry.registerItem(ICE_CRYSTAL, "ice_crystal");
+        GameRegistry.registerItem(PETIOLE, "music_disc_petiole");
         NAGA_EGG.setUnlocalizedName(MobRewindMM.MODID + ".spawn_egg_naga");
         GameRegistry.registerItem(NAGA_EGG, "spawn_egg_naga");
         NAGA_EGG.registerDispenserBehavior();

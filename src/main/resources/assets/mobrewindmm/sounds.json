@@ -18,5 +18,22 @@
   "naga.roar": {"category": "hostile", "sounds": ["mobrewindmm:entity/naga/roar1", "mobrewindmm:entity/naga/roar2", "mobrewindmm:entity/naga/roar3", "mobrewindmm:entity/naga/roar4"]},
   "naga.growl": {"category": "hostile", "sounds": ["mobrewindmm:entity/naga/growl1", "mobrewindmm:entity/naga/growl2", "mobrewindmm:entity/naga/growl3"]},
   "naga.grunt": {"category": "hostile", "sounds": ["mobrewindmm:entity/naga/grunt1", "mobrewindmm:entity/naga/grunt2", "mobrewindmm:entity/naga/grunt3"]},
-  "naga.land": {"category": "hostile", "sounds": ["mobrewindmm:entity/misc/ground_hit2"]}
+  "naga.land": {"category": "hostile", "sounds": ["mobrewindmm:entity/misc/ground_hit2"]},
+  "frostmaw.roar": {"category": "hostile", "sounds": ["mobrewindmm:entity/frostmaw/roar"]},
+  "frostmaw.whoosh": {"category": "hostile", "sounds": ["mobrewindmm:entity/frostmaw/whoosh"]},
+  "frostmaw.icebreath": {"category": "hostile", "sounds": ["mobrewindmm:entity/frostmaw/icebreath"]},
+  "frostmaw.icebreathstart": {"category": "hostile", "sounds": ["mobrewindmm:entity/frostmaw/icebreathstart"]},
+  "frostmaw.iceballcharge": {"category": "hostile", "sounds": ["mobrewindmm:entity/frostmaw/iceballcharge"]},
+  "frostmaw.iceballshoot": {"category": "hostile", "sounds": ["mobrewindmm:entity/frostmaw/iceballshoot"]},
+  "frostmaw.step": {"category": "hostile", "sounds": ["mobrewindmm:entity/frostmaw/step"]},
+  "frostmaw.land": {"category": "hostile", "sounds": ["mobrewindmm:entity/frostmaw/land"]},
+  "frostmaw.slam": {"category": "hostile", "sounds": ["mobrewindmm:entity/frostmaw/land"]},
+  "frostmaw.die": {"category": "hostile", "sounds": ["mobrewindmm:entity/frostmaw/die"]},
+  "frostmaw.wakeup": {"category": "hostile", "sounds": ["mobrewindmm:entity/frostmaw/wakeup"]},
+  "frostmaw.frozencrash": {"category": "hostile", "sounds": ["mobrewindmm:entity/frostmaw/icecrash"]},
+  "frostmaw.attack": {"category": "hostile", "sounds": ["mobrewindmm:entity/frostmaw/attack1", "mobrewindmm:entity/frostmaw/attack2", "mobrewindmm:entity/frostmaw/attack3", "mobrewindmm:entity/frostmaw/attack4"]},
+  "frostmaw.living": {"category": "hostile", "sounds": ["mobrewindmm:entity/frostmaw/living1", "mobrewindmm:entity/frostmaw/living2"]},
+  "frostmaw.breath": {"category": "hostile", "sounds": ["mobrewindmm:entity/frostmaw/breath", "mobrewindmm:entity/frostmaw/breath2"]},
+  "frostmaw.theme": {"category": "music", "sounds": [{"name": "mobrewindmm:music/frostmaw", "stream": true, "volume": 0.5}]},
+  "records.petiole": {"category": "record", "sounds": [{"name": "mobrewindmm:music/petiole", "stream": true}]}
 }

@@ -8,21 +8,31 @@ import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import com.gtnewhorizon.gtnhlib.config.ConfigException;
 import com.gtnewhorizon.gtnhlib.config.ConfigurationManager;
 
+import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.registry.EntityRegistry;
+import cpw.mods.fml.common.registry.GameRegistry;
 import industries.angelic.behavioral.host.Replacements;
+import industries.angelic.mobrewindmm.common.FrostmawSites;
 import industries.angelic.mobrewindmm.common.MMAchievements;
+import industries.angelic.mobrewindmm.common.entity.EntityFrostmaw;
+import industries.angelic.mobrewindmm.common.entity.EntityFrozen;
 import industries.angelic.mobrewindmm.common.entity.EntityGrottol;
+import industries.angelic.mobrewindmm.common.entity.EntityIceBall;
+import industries.angelic.mobrewindmm.common.entity.EntityIceBreath;
 import industries.angelic.mobrewindmm.common.entity.EntityLantern;
 import industries.angelic.mobrewindmm.common.entity.EntityNaga;
 import industries.angelic.mobrewindmm.common.entity.EntityPoisonBall;
+import industries.angelic.mobrewindmm.common.entity.FrostEvents;
+import industries.angelic.mobrewindmm.common.entity.FrostmawBrain;
 import industries.angelic.mobrewindmm.common.entity.GrottolBrain;
 import industries.angelic.mobrewindmm.common.entity.LanternFlight;
 import industries.angelic.mobrewindmm.common.entity.NagaFlight;
 import industries.angelic.mobrewindmm.common.item.MMItems;
 import industries.angelic.mobrewindmm.compat.LegacyBarakoa;
+import industries.angelic.mobrewindmm.config.FrostmawConfig;
 import industries.angelic.mobrewindmm.config.GrottolConfig;
 import industries.angelic.mobrewindmm.config.LanternConfig;
 import industries.angelic.mobrewindmm.config.MMConfig;
@@ -36,6 +46,7 @@ public class CommonProxy {
             ConfigurationManager.registerConfig(LanternConfig.class);
             ConfigurationManager.registerConfig(GrottolConfig.class);
             ConfigurationManager.registerConfig(NagaConfig.class);
+            ConfigurationManager.registerConfig(FrostmawConfig.class);
         } catch (ConfigException e) {
             throw new IllegalStateException("Cannot load Mob Rewind: MM configuration", e);
         }
@@ -46,6 +57,17 @@ public class CommonProxy {
         EntityRegistry.registerModEntity(EntityNaga.class, "naga", 2, MobRewindMM.instance, 208, 1, true);
         EntityRegistry.registerModEntity(EntityPoisonBall.class, "poison_ball", 3, MobRewindMM.instance, 128, 1, true);
         Replacements.own(MobRewindMM.MODID + ".naga", EntityNaga.class, NagaFlight.BEHAVIOR);
+        EntityRegistry.registerModEntity(EntityFrostmaw.class, "frostmaw", 4, MobRewindMM.instance, 160, 1, true);
+        EntityRegistry.registerModEntity(EntityIceBall.class, "ice_ball", 5, MobRewindMM.instance, 128, 1, true);
+        EntityRegistry.registerModEntity(EntityIceBreath.class, "ice_breath", 6, MobRewindMM.instance, 96, 1, false);
+        EntityRegistry.registerModEntity(EntityFrozen.class, "frozen", 7, MobRewindMM.instance, 96, 1, false);
+        Replacements.own(MobRewindMM.MODID + ".frostmaw", EntityFrostmaw.class, FrostmawBrain.BEHAVIOR);
+        FrostEvents frost = new FrostEvents();
+        MinecraftForge.EVENT_BUS.register(frost);
+        FMLCommonHandler.instance()
+            .bus()
+            .register(frost);
+        GameRegistry.registerWorldGenerator(new FrostmawSites(), 0);
         MMItems.register();
         MMAchievements.register();
         MinecraftForge.EVENT_BUS.register(this);
@@ -67,5 +89,6 @@ public class CommonProxy {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onDrops(LivingDropsEvent event) {
         if (event.entityLiving instanceof EntityGrottol) ((EntityGrottol) event.entityLiving).deferDiamonds(event);
+        if (event.entityLiving instanceof EntityFrostmaw) ((EntityFrostmaw) event.entityLiving).deferReward(event);
     }
 }

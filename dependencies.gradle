@@ -61,6 +61,12 @@ dependencies {
     runtimeOnlyNonPublishable("com.github.GTNewHorizons:Angelica:2.2.49:dev")
     compileOnly("com.github.GTNewHorizons:Angelica:2.2.49:dev") { transitive = false }
 
+    // Client-only camera integration. AnExtraTouch uses GTNHLib's runtime JOML.
+    compileOnly("industries.angelic.anextratouch:AnExtraTouch:c49b5f4-snapshot:dev") { transitive = false }
+    compileOnly("org.joml:joml:1.10.9")
+    // Optional Ice Statue support on both sides.
+    compileOnly("industries.angelic.uraltezauber:UralteZauber:a3d53f4-snapshot:dev") { transitive = false }
+
     // Compile + runtime
     if (mobRewindJar) {
         implementation(files(mobRewindJar))

@@ -18,6 +18,7 @@ import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.IntInsnNode;
+import org.objectweb.asm.tree.JumpInsnNode;
 import org.objectweb.asm.tree.LdcInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
@@ -38,7 +39,9 @@ final class ModelRig {
 
         GROTTOL("Grottol", 44, 42, 35),
         NAGA("Naga", 97, 93, 74),
-        BALL("PoisonBall", 2, 0, 2);
+        BALL("PoisonBall", 2, 0, 2),
+        FROSTMAW("Frostmaw", 85, 79, 59),
+        ICE_BALL("IceBall", 3, 0, 3);
 
         final String path;
         final int parts, links, boxes;
@@ -78,7 +81,8 @@ final class ModelRig {
             if (bones.size() != source.parts
                 || source == Source.GROTTOL
                     && (clip("IDLE").end != 47 || clip("DIE").end != 53 || clip("BURROW").end != 60)
-                || source == Source.NAGA && clips.size() != 9)
+                || source == Source.NAGA && clips.size() != 9
+                || source == Source.FROSTMAW && clips.size() != 14)
                 throw new IllegalStateException("Unexpected skeleton or animation lengths for " + source);
         } catch (IOException | RuntimeException e) {
             throw new IllegalStateException("Cannot read " + source + " model data from Mowzie's Mobs 1.8.2", e);
@@ -103,9 +107,17 @@ final class ModelRig {
                 FieldInsnNode field = (FieldInsnNode) op;
                 if (field.desc.startsWith("L") && field.desc.endsWith("/AdvancedModelRenderer;")) {
                     AbstractInsnNode constructor = op.getPrevious();
-                    Bone part = new Bone(model, (int) number(constructor, 2), (int) number(constructor, 1));
+                    boolean textured = ((MethodInsnNode) constructor).desc.endsWith("II)V");
+                    Bone part = new Bone(
+                        model,
+                        textured ? (int) number(constructor, 2) : 0,
+                        textured ? (int) number(constructor, 1) : 0);
                     bones.put(field.name, part);
                     all.add(part);
+                } else if ("rotateAngleY".equals(field.name)) {
+                    bone(field(op, 2)).ry = number(op, 1);
+                } else if ("rotationPointZ".equals(field.name)) {
+                    bone(field(op, 2)).rotationPointZ = number(op, 1);
                 } else if ("mirror".equals(field.name)) {
                     bone(field(op, 2)).mirror = number(op, 1) != 0;
                 }
@@ -121,22 +133,25 @@ final class ModelRig {
                     part.rz = number(op, 1);
                 }
                 case "addBox" -> {
-                    int offset = ((MethodInsnNode) op).desc.endsWith("Z)V") ? 1 : 0;
-                    int w = (int) number(op, 4 + offset), h = (int) number(op, 3 + offset),
-                        d = (int) number(op, 2 + offset);
-                    if (w + h + d > 0) {
-                        Bone part = bone(field(op, 8 + offset));
-                        if (offset == 1) part.mirror = number(op, 1) != 0;
-                        part.addBox(
-                            number(op, 7 + offset),
-                            number(op, 6 + offset),
-                            number(op, 5 + offset),
-                            w,
-                            h,
-                            d,
-                            number(op, 1 + offset));
-                        boxes++;
-                    }
+                    String signature = ((MethodInsnNode) op).desc;
+                    boolean mirrored = signature.contains("Z)");
+                    boolean inlineUV = signature.startsWith("(FFFFFFZ)");
+                    int extra = mirrored && !inlineUV ? 1 : 0;
+                    int w = (int) number(op, 4 + extra), h = (int) number(op, 3 + extra),
+                        d = (int) number(op, 2 + extra);
+                    if (w + h + d == 0) continue;
+                    Bone part = bone(field(op, inlineUV ? 11 : 8 + extra));
+                    if (inlineUV) part.setTextureOffset((int) number(op, 10), (int) number(op, 9));
+                    if (mirrored) part.mirror = number(op, 1) != 0;
+                    part.addBox(
+                        number(op, 7 + extra),
+                        number(op, 6 + extra),
+                        number(op, 5 + extra),
+                        w,
+                        h,
+                        d,
+                        inlineUV ? 0 : number(op, 1 + extra));
+                    boxes++;
                 }
                 case "addChild" -> {
                     Bone parent = bone(field(op, 3)), child = bone(field(op, 1));
@@ -158,7 +173,18 @@ final class ModelRig {
     private void readClips(MethodNode method) {
         Clip clip = null;
         List<Offset> pose = null;
+        String key = null;
+        AbstractInsnNode otherArm = null;
         for (AbstractInsnNode op : method.instructions.toArray()) {
+            // The two swipe directions are alternative tracks inside one animation.
+            if (op == otherArm) {
+                clip = new Clip();
+                clips.put(key + "_OTHER", clip);
+                otherArm = null;
+            }
+            if (op.getOpcode() == Opcodes.GETFIELD && "swingWhichArm".equals(((FieldInsnNode) op).name)) {
+                otherArm = ((JumpInsnNode) op.getNext()).label;
+            }
             if (!(op instanceof MethodInsnNode)) continue;
             MethodInsnNode call = (MethodInsnNode) op;
             if (!call.owner.endsWith("/MMModelAnimator")) continue;
@@ -166,7 +192,8 @@ final class ModelRig {
                 case "setAnimation" -> {
                     String name = field(op, 1);
                     clip = new Clip();
-                    clips.put(name.replace("_ANIMATION", ""), clip);
+                    key = name.replace("_ANIMATION", "");
+                    clips.put(key, clip);
                 }
                 case "startKeyframe", "resetKeyframe" -> {
                     pose = new ArrayList<>();

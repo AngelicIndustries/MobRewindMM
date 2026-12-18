@@ -66,6 +66,8 @@ See the [Naga encounter sheet](Naga.md) for attack timing, recovery, fang recipe
 
 ### 4. Frostmaw
 
+See the [Frostmaw encounter sheet](Frostmaw.md) for attack timing, rewards and AnExtraTouch support.
+
 * Place one sleeping Frostmaw at a snowy structure site. Track crystal ownership across theft, wakeup, melee,
   slam, ice breath, ice ball, sleep, healing and death. Include the boss bar, music and reset settings.
 * Add the rechargeable Ice Crystal and Frozen effect. Test interruption, thaw by fire, logout and dimension

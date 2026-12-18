@@ -14,6 +14,8 @@ Use Forge 10.13.4.1614, mod ID `mobrewindmm`, package `industries.angelic.mobrew
 | [Dep Ensurer](https://github.com/AngelicIndustries/DepEnsurer) | Require 0.0.1 for the early scan, declaration and resource pack. Keep the modern jar off the compile and runtime classpaths. |
 | Salamander and GTNHLib | Start with `c897c64-snapshot` and 0.12.12 respectively for animated geometry and synced config. Match the base mod's AngelLib 1.0.4 and UniMixins setup. |
 | Mowzie's Mobs 1.2.99 | Optional. Enabled with LLibrary in Adventura Arcana. Use `after:mowziesmobs` and guard integration. No compile-time dependency for registry lookups. |
+| AnExtraTouch | Optional client integration for [Frostmaw camera shake](Frostmaw.md#camera-shake). Compile against the c49b5f4 snapshot. |
+| Uralte Zauber | Optional on both sides. Compile against the a3d53f4 statue API. Use a build with the player camera fix. |
 | Sea Monsters | Reference and coexistence test only. |
 
 The base snapshot's POM requests Behavioral 0.1.0. Exclude the transitive dependency and declare 0.3.2
@@ -23,7 +25,9 @@ and wait for compatible published jars before pinning them in CI.
 Keep the Sea Monsters `-PmobRewindJar`, `-PbehavioralJar` and `-PdepEnsurerDir` options for local work.
 Do not pin unpublished APIs in CI. Register items, blocks and entities in common pre-init, then recipes,
 effects and networking, then validated spawns in post-init. Keep renderers, sound handlers, input and HUD
-in the client proxy. No new mixins planned. Put any required legacy patches in AdventuraArcanaCore with a switch.
+in the client proxy. With Uralte Zauber installed, its Ice Statue handles full freezes, including
+player input and rendering. Otherwise the tracked controller and two client mixins handle them.
+The server owns position corrections. Put any required legacy patches in AdventuraArcanaCore with a switch.
 
 ## Separate the two jars
 
@@ -63,10 +67,11 @@ the rock break sound and the rail music. The death sound lives under `effects/ge
 source jar. Only that sound is used from the directory.
 
 [Naga](Naga.md) adds 23 paths for the body, projectile, fang, dagger, particle sprites and sounds.
-The 41 paths in the resource pack exclude the model definitions. The client reads the Grottol,
-Naga and poison ball model data directly from the pinned jar through Dep Ensurer.
+[Frostmaw](Frostmaw.md) adds 39 paths for the site template, textures, particle sprites, sounds and music.
+The 80 paths exclude the model definitions. The client reads model data for Grottol, Naga, Frostmaw
+and the two projectiles directly from the pinned jar through Dep Ensurer.
 
-Require the source on both sides from the start. Later stages need server-side structure data. A missing
+Require the source on both sides from the start. The Frostmaw site needs server-side structure data. A missing
 source should stop loading with a clear file request before a save opens. This avoids running an encounter
 with only part of its data. The normal Dep Ensurer build can fetch the file. Its CurseForge build needs
 a launcher or manual install. Prefer the Dep Ensurer store outside `mods/` when installing manually.
