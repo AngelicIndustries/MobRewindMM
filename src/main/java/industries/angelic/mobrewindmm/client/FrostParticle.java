@@ -1,12 +1,20 @@
 package industries.angelic.mobrewindmm.client;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.EntityFX;
+import net.minecraft.client.renderer.ActiveRenderInfo;
+import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.Vec3;
+
+import org.lwjgl.opengl.GL11;
 
 import industries.angelic.mobrewindmm.common.entity.EntityFrostmaw;
 import industries.angelic.mobrewindmm.common.entity.EntityFrostmaw.Action;
@@ -23,11 +31,14 @@ public final class FrostParticle extends EntityFX {
         PULSE
     }
 
+    private static final List<FrostParticle> VISIBLE = new ArrayList<>();
+    private static final Comparator<FrostParticle> FAR_FIRST = Comparator.comparingDouble((FrostParticle p) -> p.depth)
+        .reversed();
     private static final IIcon[] SNOW = new IIcon[8];
     private static IIcon mist, ring;
     private final Kind kind;
     private final float size, opacity;
-    private double yaw, pitch, phase, spread;
+    private double yaw, pitch, phase, spread, depth;
 
     public static void register(TextureMap atlas) {
         for (int i = 0; i < SNOW.length; i++) SNOW[i] = atlas.registerIcon("mobrewindmm:frost_snowflake_" + i);
@@ -97,6 +108,17 @@ public final class FrostParticle extends EntityFX {
 
     @Override
     public void renderParticle(Tessellator batch, float partial, float x, float y, float z, float xUp, float zUp) {
+        // Project the interpolated center onto the normal of the camera-facing quad.
+        // Keep vanilla ticking and visibility checks, but draw after water has filled the depth buffer.
+        double dx = prevPosX + (posX - prevPosX) * partial - interpPosX;
+        double dy = prevPosY + (posY - prevPosY) * partial - interpPosY;
+        double dz = prevPosZ + (posZ - prevPosZ) * partial - interpPosZ;
+        depth = (dz * x - dx * z) * y + dy * (z * xUp - x * zUp);
+        VISIBLE.add(this);
+    }
+
+    private void draw(Tessellator batch, float partial) {
+        batch.setBrightness(getBrightnessForRender(partial));
         float t = Math.min(1, (particleAge + partial) / particleMaxAge);
         float fade = (float) Math.pow(2000, -t);
         if (particleIcon == ring) {
@@ -111,7 +133,45 @@ public final class FrostParticle extends EntityFX {
             particleScale = size * 0.5F
                 * (kind == Kind.SHRINK ? 1.3F - 0.7F * t : kind == Kind.GROW ? 0.3F + 0.7F * t : 1);
         } else particleAlpha = Math.max(0.01F, 1 - (float) Math.exp(10 * (t - 1)) - fade);
-        super.renderParticle(batch, partial, x, y, z, xUp, zUp);
+        super.renderParticle(
+            batch,
+            partial,
+            ActiveRenderInfo.rotationX,
+            ActiveRenderInfo.rotationXZ,
+            ActiveRenderInfo.rotationZ,
+            ActiveRenderInfo.rotationYZ,
+            ActiveRenderInfo.rotationXY);
+    }
+
+    static void drawBatch(float partial) {
+        if (VISIBLE.isEmpty()) return;
+        Minecraft mc = Minecraft.getMinecraft();
+        GL11.glPushAttrib(
+            GL11.GL_ENABLE_BIT | GL11.GL_CURRENT_BIT
+                | GL11.GL_COLOR_BUFFER_BIT
+                | GL11.GL_DEPTH_BUFFER_BIT
+                | GL11.GL_TEXTURE_BIT);
+        try {
+            VISIBLE.sort(FAR_FIRST);
+            mc.entityRenderer.enableLightmap(partial);
+            mc.getTextureManager()
+                .bindTexture(TextureMap.locationItemsTexture);
+            GL11.glDisable(GL11.GL_LIGHTING);
+            GL11.glDisable(GL11.GL_CULL_FACE);
+            GL11.glEnable(GL11.GL_DEPTH_TEST);
+            GL11.glDepthMask(false);
+            GL11.glEnable(GL11.GL_BLEND);
+            OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ZERO, GL11.GL_ONE);
+            GL11.glAlphaFunc(GL11.GL_GREATER, 1F / 255);
+            Tessellator batch = Tessellator.instance;
+            batch.startDrawingQuads();
+            for (FrostParticle fx : VISIBLE) fx.draw(batch, partial);
+            batch.draw();
+        } finally {
+            VISIBLE.clear();
+            mc.entityRenderer.disableLightmap(partial);
+            GL11.glPopAttrib();
+        }
     }
 
     private static Vec3 pos(Entity e) {

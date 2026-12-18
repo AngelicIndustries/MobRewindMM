@@ -15,6 +15,7 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.client.event.RenderLivingEvent;
+import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.client.event.sound.PlaySoundEvent17;
 
 import org.lwjgl.opengl.GL11;
@@ -45,6 +46,11 @@ public final class FrostEffects extends Render {
 
     private static ResourceLocation texture(String path) {
         return new ResourceLocation(MobRewindMM.MODID, "textures/" + path + ".png");
+    }
+
+    @SubscribeEvent
+    public void particles(RenderWorldLastEvent event) {
+        FrostParticle.drawBatch(event.partialTicks);
     }
 
     // The two controllers have no geometry. Their effects follow the tracked host.

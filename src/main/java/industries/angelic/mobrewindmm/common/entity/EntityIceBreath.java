@@ -50,7 +50,10 @@ public final class EntityIceBreath extends Entity {
         breath.dataWatcher.updateObject(20, host.getEntityId());
         breath.follow();
         if (!host.worldObj.spawnEntityInWorld(breath)) return null;
-        if (elapsed == 0) breath.playSound("mobrewindmm:frostmaw.icebreathstart", 1, 0.6F);
+        if (elapsed == 0) {
+            if (host instanceof EntityFrostmaw boss) boss.cue("roar", 4, 1);
+            breath.playSound("mobrewindmm:frostmaw.icebreathstart", 1, 0.6F);
+        }
         return breath;
     }
 

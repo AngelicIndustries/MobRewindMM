@@ -26,12 +26,13 @@ Frostmaw has 250 health and a 50-block follow range. Timings below are server ti
 | Wake | 118 ticks with the crystal, 100 after theft. The roar sounds at tick 52 or 34 respectively. |
 | Swipe | A 135-degree arc at tick 9. A double swipe hits again at 21. |
 | Dodge | After taking enough damage up close, Frostmaw jumps at tick 6 and can follow with breath. |
-| Ice breath | Begins at tick 13 with ten warm-up ticks. The cone spans 45 degrees and reaches ten blocks. |
+| Ice breath | Frostmaw roars once as the breath begins at tick 13. After ten warm-up ticks the cone spans 45 degrees and reaches ten blocks. |
 | Ice ball | Samples target motion on ticks 32 and 33, then fires at 1.6 blocks per tick. |
 | Slam | Available below 60% health. The impact at tick 87 hits within three blocks of a point four blocks ahead. |
 
-Hold right-click with the Ice Crystal to breathe freezing air. Starting a cast costs five charge and
-sustaining it costs five per tick. An idle crystal recovers one charge per tick in inventory.
+Hold right-click with the Ice Crystal to breathe freezing air. Players hear the wind without the
+boss roar. Starting a cast costs five charge and sustaining it costs five per tick.
+An idle crystal recovers one charge per tick in inventory.
 Repeated breath hits slow and then freeze the victim. An ice ball freezes on a successful hit.
 Fire thaws a victim early. While frozen, the local player cannot turn, walk or jump. Gravity
 still applies. Input resumes on thaw without changing key bindings. Temporary surface ice has a
@@ -88,10 +89,15 @@ and rendering are separate in-game checks.
 
 ## Verification
 
+The client draws Frostmaw's mist, rings and snowflakes together after water, from back to front.
+An isolated pond test with a stone pillar checked both the stationary cloud and moving breath.
+With shaders off and with Complementary Reimagined r5.10 plus Euphoria Patches 1.11.2, the water
+remained visible through the mist and the pillar hid the particles behind it.
+
 The dedicated server suite passed 52 checks with legacy MM 1.2.99 and 52 without it.
-Nineteen external Frostmaw checks cover waking and healing, damage resistance, theft with
+Twenty external Frostmaw checks cover waking and healing, damage resistance, theft with
 a full or free inventory, the reward after theft, the rain condition, delayed drops and XP,
-both swipe hits, dodge, slam, ice ball impact, breath interruption and recovery, crystal drain
+both swipe hits, dodge, slam, ice ball impact, breath roar timing, interruption and recovery, crystal drain
 and recharge, full freeze, thawing, logout, dimension changes, respawn and site persistence.
 The site test supplies a snowy surface in an isolated world, then saves and restores the world
 data to exercise duplicate prevention. Natural distribution across a modded world remains unmeasured.
