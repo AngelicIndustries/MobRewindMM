@@ -1,4 +1,4 @@
-package industries.angelic.mobrewindmm.compat;
+package industries.angelic.mobrewindmm.common;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -24,52 +24,92 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.world.ChunkDataEvent;
 import net.minecraftforge.event.world.ChunkEvent;
 
+import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.eventhandler.Event;
 import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.registry.EntityRegistry;
 import cpw.mods.fml.common.registry.GameRegistry;
 import industries.angelic.mobrewindmm.MobRewindMM;
+import industries.angelic.mobrewindmm.common.entity.EntityElokosa;
+import industries.angelic.mobrewindmm.common.entity.EntityFrostmaw;
+import industries.angelic.mobrewindmm.common.entity.EntityGrottol;
+import industries.angelic.mobrewindmm.common.entity.EntityLantern;
+import industries.angelic.mobrewindmm.common.entity.EntityNaga;
+import industries.angelic.mobrewindmm.common.savanna.Umvuthana;
+import industries.angelic.mobrewindmm.config.MMConfig;
+import industries.angelic.mobrewindmm.config.MobConfig;
 
-/** Keep the four legacy registrations intact so worlds remain readable with either setting. */
-public final class LegacyBarakoa {
+/** Keep registrations intact so saves and inventories remain readable with any combination of switches. */
+public final class DisabledMobs {
 
     private final Item egg = GameRegistry.findItem("mowziesmobs", "spawnEgg");
+    private final Item seed = GameRegistry.findItem("mowziesmobs", "foliaathseed");
     private final Set<Integer> eggIds = new HashSet<>();
     private final Set<Class<?>> types = new HashSet<>();
     private final Map<Chunk, List<NBTTagCompound>> saved = new WeakHashMap<>();
 
-    private LegacyBarakoa() {}
+    private DisabledMobs() {}
+
+    public static boolean blocksModern(Class<?> type) {
+        if (type == EntityLantern.class) return !MobConfig.lantern;
+        if (type == EntityGrottol.class) return !MobConfig.grottol;
+        if (type == EntityNaga.class) return !MobConfig.naga;
+        if (type == EntityFrostmaw.class) return !MobConfig.frostmaw;
+        if (EntityElokosa.class.isAssignableFrom(type)) return !MobConfig.elokosa;
+        return Umvuthana.class.isAssignableFrom(type) && !MobConfig.umvuthana;
+    }
 
     public static void install() {
-        LegacyBarakoa filter = new LegacyBarakoa();
-        for (String name : new String[] { "TribesmanHunter", "TribesmanElite", "TribesmanVillager", "TribeLeader" }) {
+        DisabledMobs filter = new DisabledMobs();
+        // Include subclasses such as the Howler and every kind of mask follower.
+        for (Object value : EntityList.stringToClassMapping.values()) {
+            Class<?> type = (Class<?>) value;
+            if (type != null && blocksModern(type)) filter.types.add(type);
+        }
+        if (Loader.isModLoaded("mowziesmobs")) {
+            if (MMConfig.disableBarakoa)
+                filter.legacy("TribesmanHunter", "TribesmanElite", "TribesmanVillager", "TribeLeader");
+            if (!MobConfig.foliaath) filter.legacy("Foliaath", "BabyFoliaath");
+            if (!MobConfig.wroughtnaut) filter.legacy("FerrousWroughtnaut");
+        }
+        if (filter.types.isEmpty()) return;
+        for (BiomeGenBase biome : BiomeGenBase.getBiomeGenArray()) {
+            if (biome == null) continue;
+            for (EnumCreatureType kind : EnumCreatureType.values()) {
+                List<BiomeGenBase.SpawnListEntry> entries = biome.getSpawnableList(kind);
+                if (entries == null) continue;
+                // Some biomes return read-only lists for unused creature types.
+                Iterator<BiomeGenBase.SpawnListEntry> it = entries.iterator();
+                while (it.hasNext()) if (filter.types.contains(it.next().entityClass)) it.remove();
+            }
+        }
+        MinecraftForge.EVENT_BUS.register(filter);
+        MobRewindMM.LOG.info("Disabled {} mob types", filter.types.size());
+    }
+
+    private void legacy(String... names) {
+        for (String name : names) {
             Class<?> type = (Class<?>) EntityList.stringToClassMapping.get("mowziesmobs." + name);
             if (type == null) {
                 MobRewindMM.LOG.warn("Missing legacy entity mowziesmobs.{}", name);
                 continue;
             }
-            filter.types.add(type);
+            types.add(type);
             EntityRegistry.EntityRegistration entry = EntityRegistry.instance()
                 .lookupModSpawn(type.asSubclass(Entity.class), false);
-            if (entry != null) filter.eggIds.add(entry.getModEntityId());
+            if (entry != null) eggIds.add(entry.getModEntityId());
         }
-        if (filter.types.isEmpty()) return;
-        for (BiomeGenBase biome : BiomeGenBase.getBiomeGenArray()) {
-            if (biome == null) continue;
-            List<BiomeGenBase.SpawnListEntry> monsters = biome.getSpawnableList(EnumCreatureType.monster);
-            if (monsters != null) monsters.removeIf(entry -> filter.types.contains(entry.entityClass));
-        }
-        MinecraftForge.EVENT_BUS.register(filter);
-        MobRewindMM.LOG.info("Disabled {} legacy Barakoa types", filter.types.size());
     }
 
-    // The legacy egg consumes itself even if the server cancels the join.
+    // Legacy eggs and seeds consume themselves even if the server cancels the join.
     @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public void onUseEgg(PlayerInteractEvent event) {
+    public void onUseItem(PlayerInteractEvent event) {
         if (event.world.isRemote || event.action == PlayerInteractEvent.Action.LEFT_CLICK_BLOCK) return;
         ItemStack held = event.entityPlayer.getHeldItem();
-        if (held != null && held.getItem() == egg && eggIds.contains(held.getItemDamage())) event.setCanceled(true);
+        if (held == null) return;
+        if (held.getItem() == egg && eggIds.contains(held.getItemDamage())
+            || held.getItem() == seed && !MobConfig.foliaath) event.setCanceled(true);
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

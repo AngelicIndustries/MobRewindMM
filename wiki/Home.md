@@ -13,8 +13,32 @@ content to Forge 1.7.10. [Mob Rewind](https://github.com/AngelicIndustries/MobRe
 * [Ferrous Wroughtnaut](Backport.md#ferrous-wroughtnaut) covers the optional legacy boss and gear upgrades.
 * [Integration](Integration.md) covers Behavioral, Dep Ensurer, the original 1.7.10 mod and the build.
 
-## Progress
+## Disabling mobs
 
-The playable encounters are [Lantern](Lantern.md), [Grottol](Grottol.md), [Naga](Naga.md),
-[Frostmaw](Frostmaw.md), [Elokosa and Howler](Elokosa.md) and the [modern savanna](Savanna.md).
-The [legacy Barakoa switch](Savanna.md#legacy-barakoa-switch) applies when the optional legacy mod is present.
+Edit `config/mobrewindmm/mobrewindmm.cfg` on the server or in singleplayer and restart.
+All entries in `mobs` default to `true`. For example, to disable the modern birds and leave the
+legacy Barakoa alone, change just this entry.
+
+```ini
+mobs {
+    B:umvuthana=false
+}
+```
+
+| Set to `false` in `mobs` | What it disables |
+| --- | --- |
+| `lantern` | Lanterns |
+| `grottol` | Grottols, including releases from captured items |
+| `naga` | Nagas |
+| `frostmaw` | Frostmaws and new snowy sites |
+| `elokosa` | Elokosas and Howlers |
+| `umvuthana` | Umvuthi, all Umvuthana, new groves, patrols and mask followers |
+| `foliaath` | Legacy Foliaaths, babies and seed planting |
+| `wroughtnaut` | Legacy Ferrous Wroughtnauts and new chambers |
+
+The [legacy Barakoa switch](Savanna.md#legacy-barakoa-switch) stays in `savanna`. Set
+`disableBarakoa=true` to disable Barakoa and Barako independently of the modern birds.
+
+These switches block natural spawns, eggs, spawners and summons. Disabled mobs stay in the save
+and return when re-enabled. Riders and mounts are separated. Existing structures and items remain.
+To keep eggs and summons available, use the individual spawn weights or generation settings instead.

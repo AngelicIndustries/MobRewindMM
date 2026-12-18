@@ -16,7 +16,8 @@ Saved mobs are kept in the chunk save data and return after switching back to `f
 Riders and mounts are separated when a disabled mob is saved.
 
 Masks, weapons, Foliaaths and Wroughtnauts stay available. The setting has no effect without legacy MM.
-It does not control the modern Umvuthana or Umvuthi.
+Use [`mobs.umvuthana`](Home.md#disabling-mobs) to disable the modern birds separately.
+When set to `false`, it overrides `groves` and `patrols`, including `patrols=ON`.
 
 ## Visiting a grove
 

@@ -16,6 +16,7 @@ import cpw.mods.fml.common.registry.EntityRegistry;
 import cpw.mods.fml.common.registry.GameRegistry;
 import industries.angelic.behavioral.host.Replacements;
 import industries.angelic.mobrewindmm.common.ClawedLog;
+import industries.angelic.mobrewindmm.common.DisabledMobs;
 import industries.angelic.mobrewindmm.common.FrostmawSites;
 import industries.angelic.mobrewindmm.common.MMAchievements;
 import industries.angelic.mobrewindmm.common.PawUse;
@@ -41,12 +42,12 @@ import industries.angelic.mobrewindmm.common.item.PoisonResistance;
 import industries.angelic.mobrewindmm.common.savanna.Savanna;
 import industries.angelic.mobrewindmm.common.savanna.Umvuthana;
 import industries.angelic.mobrewindmm.common.wrought.Wrought;
-import industries.angelic.mobrewindmm.compat.LegacyBarakoa;
 import industries.angelic.mobrewindmm.config.ElokosaConfig;
 import industries.angelic.mobrewindmm.config.FrostmawConfig;
 import industries.angelic.mobrewindmm.config.GrottolConfig;
 import industries.angelic.mobrewindmm.config.LanternConfig;
 import industries.angelic.mobrewindmm.config.MMConfig;
+import industries.angelic.mobrewindmm.config.MobConfig;
 import industries.angelic.mobrewindmm.config.NagaConfig;
 import industries.angelic.mobrewindmm.config.WroughtConfig;
 
@@ -54,6 +55,7 @@ public class CommonProxy {
 
     public void preInit() {
         try {
+            ConfigurationManager.registerConfig(MobConfig.class);
             ConfigurationManager.registerConfig(MMConfig.class);
             ConfigurationManager.registerConfig(WroughtConfig.class);
             ConfigurationManager.registerConfig(LanternConfig.class);
@@ -90,10 +92,10 @@ public class CommonProxy {
         FMLCommonHandler.instance()
             .bus()
             .register(frost);
-        GameRegistry.registerWorldGenerator(new FrostmawSites(), 0);
+        if (MobConfig.frostmaw) GameRegistry.registerWorldGenerator(new FrostmawSites(), 0);
         MMItems.register();
         Savanna.register();
-        if (cpw.mods.fml.common.Loader.isModLoaded("mowziesmobs")) Wrought.register();
+        if (Loader.isModLoaded("mowziesmobs")) Wrought.register();
         MMAchievements.register();
         MinecraftForge.EVENT_BUS.register(this);
     }
@@ -103,7 +105,6 @@ public class CommonProxy {
     public void postInit() {
         MMItems.recipes();
         Savanna.postInit();
-        if (MMConfig.disableBarakoa && Loader.isModLoaded("mowziesmobs")) LegacyBarakoa.install();
         for (BiomeGenBase biome : BiomeGenBase.getBiomeGenArray()) {
             if (ElokosaConfig.spawnWeight > 0 && EntityElokosa.habitat(biome)) EntityRegistry
                 .addSpawn(EntityElokosaHowler.class, ElokosaConfig.spawnWeight, 1, 1, EnumCreatureType.monster, biome);
@@ -114,6 +115,7 @@ public class CommonProxy {
             if (GrottolConfig.spawnWeight > 0 && EntityGrottol.habitat(biome)) EntityRegistry
                 .addSpawn(EntityGrottol.class, GrottolConfig.spawnWeight, 1, 1, EnumCreatureType.monster, biome);
         }
+        DisabledMobs.install();
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

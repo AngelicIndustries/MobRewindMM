@@ -25,6 +25,7 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import industries.angelic.mobrewindmm.client.MaskArmor;
 import industries.angelic.mobrewindmm.config.MMConfig;
+import industries.angelic.mobrewindmm.config.MobConfig;
 
 public final class Masks extends com.geckolib.animatable.GeoArmorItem {
 
@@ -124,6 +125,7 @@ public final class Masks extends com.geckolib.animatable.GeoArmorItem {
     }
 
     static void summon(EntityPlayer p, ItemStack stack, int type) {
+        if (!MobConfig.umvuthana) return;
         World w = p.worldObj;
         Roster roster = Roster.get(w);
         if (roster.count(p.getUniqueID()) >= MMConfig.followerLimit) {

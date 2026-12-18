@@ -18,6 +18,7 @@ import industries.angelic.behavioral.host.Replacements;
 import industries.angelic.mobrewindmm.MobRewindMM;
 import industries.angelic.mobrewindmm.common.item.MMSpawnEgg;
 import industries.angelic.mobrewindmm.config.MMConfig;
+import industries.angelic.mobrewindmm.config.MobConfig;
 
 public final class Savanna {
 
@@ -43,6 +44,7 @@ public final class Savanna {
         GameRegistry.registerBlock(Grove.THATCH, "thatch_block");
         GameRegistry
             .addRecipe(new ItemStack(Grove.THATCH), "WWW", "WWW", "WWW", 'W', new ItemStack(Blocks.tallgrass, 1, 1));
+        if (!MobConfig.umvuthana) return;
         Grove grove = new Grove();
         GameRegistry.registerWorldGenerator(grove, 0);
         FMLCommonHandler.instance()
@@ -58,7 +60,7 @@ public final class Savanna {
     }
 
     static boolean patrols() {
-        return MMConfig.patrolWeight > 0
+        return MobConfig.umvuthana && MMConfig.patrolWeight > 0
             && ("ON".equalsIgnoreCase(MMConfig.patrols) || !"OFF".equalsIgnoreCase(MMConfig.patrols)
                 && (MMConfig.disableBarakoa || !Loader.isModLoaded("mowziesmobs")));
     }

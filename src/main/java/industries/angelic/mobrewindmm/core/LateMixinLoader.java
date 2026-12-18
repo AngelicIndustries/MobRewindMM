@@ -23,7 +23,11 @@ public final class LateMixinLoader implements ILateMixinLoader {
     public List<String> getMixins(Set<String> mods) {
         if (!mods.contains("mowziesmobs")) return Collections.emptyList();
         List<String> mixins = new ArrayList<>(
-            Arrays.asList("wrought.MixinWroughtnaut", "wrought.MixinAxe", "wrought.MixinHelm"));
+            Arrays.asList(
+                "wrought.MixinWroughtChamber",
+                "wrought.MixinWroughtnaut",
+                "wrought.MixinAxe",
+                "wrought.MixinHelm"));
         if (FMLLaunchHandler.side()
             .isClient()) mixins.addAll(Arrays.asList("wrought.MixinHelmClient", "wrought.MixinGearIcons"));
         return mixins;

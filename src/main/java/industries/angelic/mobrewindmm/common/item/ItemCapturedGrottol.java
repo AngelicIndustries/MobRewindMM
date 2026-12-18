@@ -15,6 +15,7 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import industries.angelic.mobrewindmm.MobRewindMM;
 import industries.angelic.mobrewindmm.common.entity.EntityGrottol;
+import industries.angelic.mobrewindmm.config.MobConfig;
 
 public final class ItemCapturedGrottol extends Item {
 
@@ -39,7 +40,7 @@ public final class ItemCapturedGrottol extends Item {
     @Override
     public boolean onItemUse(ItemStack stack, EntityPlayer player, World world, int x, int y, int z, int side,
         float hitX, float hitY, float hitZ) {
-        if (side < 1 || side > 5 || stack.stackSize <= 0) return false;
+        if (!MobConfig.grottol || side < 1 || side > 5 || stack.stackSize <= 0) return false;
         x += Facing.offsetsXForSide[side];
         y += Facing.offsetsYForSide[side];
         z += Facing.offsetsZForSide[side];

@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.dispenser.BehaviorDefaultDispenseItem;
 import net.minecraft.dispenser.IBlockSource;
+import net.minecraft.entity.EntityList;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
@@ -26,16 +27,18 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import industries.angelic.depensurer.api.DepEnsurerAPI;
 import industries.angelic.mobrewindmm.MobRewindMM;
+import industries.angelic.mobrewindmm.common.DisabledMobs;
 
 /** Mod-local entity names keep eggs and spawners independent of global entity IDs. */
 public final class MMSpawnEgg extends Item {
 
-    private final String species;
+    private final String species, entityName;
     private final Function<World, ? extends EntityLiving> factory;
     private final int shell, spots;
 
     public MMSpawnEgg(String species, int shell, int spots, Function<World, ? extends EntityLiving> factory) {
         this.species = species;
+        this.entityName = MobRewindMM.MODID + "." + species;
         this.shell = shell;
         this.spots = spots;
         this.factory = factory;
@@ -63,8 +66,9 @@ public final class MMSpawnEgg extends Item {
         });
     }
 
-    private static boolean available() {
-        return DepEnsurerAPI.isPresent(MobRewindMM.MODID, "mm182");
+    private boolean available() {
+        Class<?> type = (Class<?>) EntityList.stringToClassMapping.get(entityName);
+        return type != null && !DisabledMobs.blocksModern(type) && DepEnsurerAPI.isPresent(MobRewindMM.MODID, "mm182");
     }
 
     @Override
@@ -76,7 +80,7 @@ public final class MMSpawnEgg extends Item {
             if (world.isRemote) return true;
             if (!(world.getTileEntity(x, y, z) instanceof TileEntityMobSpawner spawner)) return false;
             spawner.func_145881_a()
-                .setEntityName(MobRewindMM.MODID + "." + species);
+                .setEntityName(entityName);
             spawner.markDirty();
             world.markBlockForUpdate(x, y, z);
             if (!player.capabilities.isCreativeMode) stack.stackSize--;
