@@ -11,6 +11,7 @@ import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 
@@ -30,6 +31,12 @@ import industries.angelic.mobrewindmm.config.WroughtConfig;
 public final class Wrought {
 
     public interface State {
+
+        void mm$equipSword();
+
+        int mm$spinDelay();
+
+        void mm$spinDelay(int ticks);
 
         boolean mm$alwaysActive();
 
@@ -70,6 +77,11 @@ public final class Wrought {
     }
 
     @SubscribeEvent
+    public void join(EntityJoinWorldEvent event) {
+        if (!event.world.isRemote && event.entity instanceof EntityWroughtnaut boss) ((State) boss).mm$equipSword();
+    }
+
+    @SubscribeEvent
     public void equipment(LivingEvent.LivingUpdateEvent event) {
         if (!(event.entityLiving instanceof EntityPlayer player) || player.worldObj.isRemote) return;
         var resistance = player.getEntityAttribute(SharedMonsterAttributes.knockbackResistance);
@@ -95,6 +107,12 @@ public final class Wrought {
         if (held == null || !(held.getItem() instanceof ItemWroughtAxe)) return;
         if (AxeAttack.busy(event.entityPlayer)) event.setCanceled(true);
         else if (!event.entityPlayer.worldObj.isRemote) AxeAttack.melee(event.entityPlayer);
+    }
+
+    static void wake(EntityWroughtnaut boss) {
+        if (boss.isActive()) return;
+        boss.setActive(true);
+        start(boss, ACTIVATE_ANIMATION);
     }
 
     static void start(EntityWroughtnaut b, Animation action) {
@@ -194,6 +212,7 @@ public final class Wrought {
     }
 
     private static void follow(EntityWroughtnaut b, boolean first) {
+        if (((State) b).mm$spinDelay() > 0) return;
         EntityLivingBase target = b.getAttackTarget();
         if (target == null || !target.isEntityAlive() || b.getHealth() > b.getMaxHealth() * (first ? .9F : .6F)) return;
         double dx = b.posX - target.posX, dz = b.posZ - target.posZ;

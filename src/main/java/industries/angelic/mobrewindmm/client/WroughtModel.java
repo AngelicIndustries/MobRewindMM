@@ -9,16 +9,19 @@ import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.renderer.ItemRenderer;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.client.renderer.texture.TextureMap;
+import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.entity.Entity;
-import net.minecraft.init.Items;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.IIcon;
+import net.minecraftforge.client.IItemRenderer;
+import net.minecraftforge.client.MinecraftForgeClient;
 
 import org.lwjgl.opengl.GL11;
 
 import com.bobmowzie.mowziesmobs.server.entity.wroughtnaut.EntityWroughtnaut;
 
 import industries.angelic.mobrewindmm.client.ModelRig.Bone;
+import industries.angelic.mobrewindmm.common.wrought.BackSword;
 import industries.angelic.mobrewindmm.common.wrought.Wrought;
 
 final class WroughtModel extends ModelBase {
@@ -90,11 +93,13 @@ final class WroughtModel extends ModelBase {
                 GL11.glPopAttrib();
             }
         }
-        blade(sword, unit);
+        blade(sword, unit, boss);
     }
 
     // The weak point is a separate ground-display item layer. The sword bone has no cubes.
-    private void blade(Bone socket, float unit) {
+    private void blade(Bone socket, float unit, EntityWroughtnaut boss) {
+        ItemStack stack = BackSword.get(boss);
+        if (stack == null) return;
         GL11.glPushMatrix();
         GL11.glPushAttrib(GL11.GL_TEXTURE_BIT | GL11.GL_ENABLE_BIT | GL11.GL_CURRENT_BIT);
         try {
@@ -104,20 +109,33 @@ final class WroughtModel extends ModelBase {
             GL11.glScalef(.5F, .5F, .5F);
             // Legacy sprite extrusion reverses U relative to the generated ground model.
             GL11.glRotatef(180, 0, 1, 0);
+            if (MinecraftForgeClient.getItemRenderer(stack, IItemRenderer.ItemRenderType.EQUIPPED) != null) {
+                RenderManager.instance.itemRenderer.renderItem(boss, stack, 0);
+                return;
+            }
             GL11.glTranslatef(-.5F, -.5F, .03125F);
-            Minecraft.getMinecraft()
-                .getTextureManager()
-                .bindTexture(TextureMap.locationItemsTexture);
-            IIcon icon = Items.diamond_sword.getIconFromDamage(0);
-            ItemRenderer.renderItemIn2D(
-                Tessellator.instance,
-                icon.getMaxU(),
-                icon.getMinV(),
-                icon.getMinU(),
-                icon.getMaxV(),
-                icon.getIconWidth(),
-                icon.getIconHeight(),
-                .0625F);
+            var textures = Minecraft.getMinecraft()
+                .getTextureManager();
+            textures.bindTexture(textures.getResourceLocation(stack.getItemSpriteNumber()));
+            int passes = stack.getItem()
+                .getRenderPasses(stack.getItemDamage());
+            for (int pass = 0; pass < passes; pass++) {
+                IIcon icon = stack.getItem()
+                    .getIcon(stack, pass);
+                if (icon == null) continue;
+                int color = stack.getItem()
+                    .getColorFromItemStack(stack, pass);
+                GL11.glColor4f((color >> 16 & 255) / 255F, (color >> 8 & 255) / 255F, (color & 255) / 255F, 1);
+                ItemRenderer.renderItemIn2D(
+                    Tessellator.instance,
+                    icon.getMaxU(),
+                    icon.getMinV(),
+                    icon.getMinU(),
+                    icon.getMaxV(),
+                    icon.getIconWidth(),
+                    icon.getIconHeight(),
+                    .0625F);
+            }
         } finally {
             GL11.glPopAttrib();
             GL11.glPopMatrix();

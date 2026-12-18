@@ -132,7 +132,8 @@ A live target moving toward the boss extends the follow-up check by five blocks.
 | Second | 36 | 12 | Tick 23, at or below 60% health, target within 8.5 blocks |
 | Third | 59 | 24 | Ends the chain |
 
-On a player kill, the axe and helm drop when the death sequence ends at tick 110.
+On a player kill, the axe, helm and any sword still in the Wroughtnaut's back drop together
+when the death sequence ends at tick 110. The sword keeps its wear.
 Right-click with the axe for a sweep. Sneak and right-click while grounded to slam.
 The sweep hits on tick 11. The slam hits on tick 14 and sends a wave through radii 1 to 10
 on ticks 16 to 25. The 16-block constant controls damage falloff. The ground fragments
@@ -143,6 +144,48 @@ Use the `wroughtnaut` section of `config/mobrewindmm/mobrewindmm.cfg`.
 `bossBar`, `music`, `healsOutOfBattle` and `resetHealthWhenRespawn` default on.
 The reset applies within 40 blocks of the respawn point. `breakableAxe` and
 `breakableHelm` default off. AnExtraTouch supplies optional impact shake.
+
+#### Stealing the sword
+
+An invisible player can approach without waking the boss. Going invisible during combat
+also drops its attention. A swing or stomp already in progress can still hit you.
+
+Right-click the Wroughtnaut from behind with a free inventory slot to pull the sword out.
+A full inventory leaves the sword in place. A successful theft triggers one 360-degree
+swing, even at full health. A sleeping boss wakes first and begins the swing five ticks
+after it finishes standing up. An awake boss starts on its next free tick, finishing any
+attack already in progress. The axe hits on tick 24 of the swing. Invisibility prevents
+tracking, but anyone within 5.2 blocks after the boss steps forward can still be hit.
+
+Removing the sword leaves the weak spot exposed during the usual overhead attack window.
+The boss still drops the axe and helm on a player kill, and you keep the only copy of the
+sword.
+
+The server picks one sword per boss from `wroughtnaut.backSwords`. Each entry can end in
+`*weight`, an integer from 1 to 32767. A sword's chance is its weight divided by the total
+weight of valid entries for that dimension. Entries without a weight count as 1, so older
+unweighted lists keep their equal odds.
+
+Only the `*` row ships by default. Its weights give iron a 40% chance and diamond a 5% chance.
+This example adds an Overworld pool with eight chances for iron to one for diamond and a
+Nether pool with only gold.
+
+```text
+S:backSwords <
+    *=minecraft:wooden_sword*15,minecraft:stone_sword*25,minecraft:iron_sword*40,minecraft:golden_sword*15,minecraft:diamond_sword*5
+    0=minecraft:iron_sword*8,minecraft:diamond_sword
+    -1=minecraft:golden_sword
+ >
+```
+
+The server skips missing items and invalid weights. If a dimension has no valid choices,
+the server uses `*`, then the weighted vanilla pool. Put variant metadata before the weight,
+as in `modid:item@2*5`. Swords with standard durability spawn with 10-40% remaining, which
+takes the place of damage metadata. Each boss saves its sword and wear, or an empty slot
+after theft. Changing weights only affects new rolls, including bosses from older saves
+that have never rolled a sword.
+
+#### Testing the Wroughtnaut
 
 To test, summon the legacy boss with `/summon mowziesmobs.FerrousWroughtnaut ~ ~ ~`.
 Approach in survival, dodge a vertical strike and hit the exposed sword from behind.
