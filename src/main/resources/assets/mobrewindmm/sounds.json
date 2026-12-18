@@ -35,5 +35,17 @@
   "frostmaw.living": {"category": "hostile", "sounds": ["mobrewindmm:entity/frostmaw/living1", "mobrewindmm:entity/frostmaw/living2"]},
   "frostmaw.breath": {"category": "hostile", "sounds": ["mobrewindmm:entity/frostmaw/breath", "mobrewindmm:entity/frostmaw/breath2"]},
   "frostmaw.theme": {"category": "music", "sounds": [{"name": "mobrewindmm:music/frostmaw", "stream": true, "volume": 0.5}]},
-  "records.petiole": {"category": "record", "sounds": [{"name": "mobrewindmm:music/petiole", "stream": true}]}
+  "records.petiole": {"category": "record", "sounds": [{"name": "mobrewindmm:music/petiole", "stream": true}]},
+  "elokosa.day_idle": {"category": "hostile", "sounds": ["mobrewindmm:entity/elokosa/elokosa_day_idle1", "mobrewindmm:entity/elokosa/elokosa_day_idle2", "mobrewindmm:entity/elokosa/elokosa_day_idle3", "mobrewindmm:entity/elokosa/elokosa_day_idle4", "mobrewindmm:entity/elokosa/elokosa_day_idle5"]},
+  "elokosa.day_hurt": {"category": "hostile", "sounds": ["mobrewindmm:entity/elokosa/elokosa_day_hurt1", "mobrewindmm:entity/elokosa/elokosa_day_hurt2"]},
+  "elokosa.day_death": {"category": "hostile", "sounds": ["mobrewindmm:entity/elokosa/elokosa_day_death"]},
+  "elokosa.day_transform": {"category": "hostile", "sounds": ["mobrewindmm:entity/elokosa/elokosa_day_transform"]},
+  "elokosa.night_idle": {"category": "hostile", "sounds": ["mobrewindmm:entity/elokosa/elokosa_night_idle1", "mobrewindmm:entity/elokosa/elokosa_night_idle2", "mobrewindmm:entity/elokosa/elokosa_night_idle3", "mobrewindmm:entity/elokosa/elokosa_night_idle4", "mobrewindmm:entity/elokosa/elokosa_night_idle5"]},
+  "elokosa.night_hurt": {"category": "hostile", "sounds": ["mobrewindmm:entity/elokosa/elokosa_night_hurt2", "mobrewindmm:entity/elokosa/elokosa_night_hurt3"]},
+  "elokosa.night_death": {"category": "hostile", "sounds": ["mobrewindmm:entity/elokosa/elokosa_night_death"]},
+  "elokosa.night_transform": {"category": "hostile", "sounds": ["mobrewindmm:entity/elokosa/elokosa_night_transform"]},
+  "elokosa.night_attack": {"category": "hostile", "sounds": ["mobrewindmm:entity/elokosa/elokosa_night_attack1", "mobrewindmm:entity/elokosa/elokosa_night_attack2"]},
+  "elokosa.night_scream": {"category": "hostile", "sounds": ["mobrewindmm:entity/elokosa/elokosa_night_scream_short1", "mobrewindmm:entity/elokosa/elokosa_night_scream_short2"]},
+  "elokosa.night_scream_long": {"category": "hostile", "sounds": ["mobrewindmm:entity/elokosa/elokosa_night_scream_long"]},
+  "elokosa.paw": {"category": "hostile", "sounds": ["mobrewindmm:entity/elokosa/elokosa_paw"]}
 }

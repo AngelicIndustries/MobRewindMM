@@ -20,7 +20,10 @@ public final class EarlyMixinLoader extends AngelEarlyMixinLoader {
     @Override
     public List<String> getMixins(Set<String> loadedCoreMods) {
         if (!FMLLaunchHandler.side()
-            .isClient()) return Collections.emptyList();
-        return Arrays.asList("minecraft.client.MixinFrozenLook", "minecraft.client.MixinFrozenMovement");
+            .isClient()) return Collections.singletonList("minecraft.MixinEclipse");
+        return Arrays.asList(
+            "minecraft.MixinEclipse",
+            "minecraft.client.MixinFrozenLook",
+            "minecraft.client.MixinFrozenMovement");
     }
 }

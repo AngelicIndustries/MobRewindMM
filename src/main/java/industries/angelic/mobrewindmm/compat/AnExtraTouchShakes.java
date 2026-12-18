@@ -30,6 +30,7 @@ public final class AnExtraTouchShakes {
                 && (rules.getSoundShake(id.toString()) != null || rules.getSoundShake(event.name) != null)) return;
         }
         switch (id.getResourcePath()) {
+            case "elokosa.night_scream_long" -> shake(sound, 20, 0.02F, 66);
             case "frostmaw.roar" -> shake(sound, 45, 0.03F, 80);
             case "frostmaw.step" -> shake(sound, 20, 0.03F, 10);
             case "frostmaw.slam" -> shake(sound, 30, 0.1F, 20);

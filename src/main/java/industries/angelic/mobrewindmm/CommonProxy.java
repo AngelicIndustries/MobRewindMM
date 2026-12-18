@@ -15,8 +15,13 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.registry.EntityRegistry;
 import cpw.mods.fml.common.registry.GameRegistry;
 import industries.angelic.behavioral.host.Replacements;
+import industries.angelic.mobrewindmm.common.ClawedLog;
 import industries.angelic.mobrewindmm.common.FrostmawSites;
 import industries.angelic.mobrewindmm.common.MMAchievements;
+import industries.angelic.mobrewindmm.common.PawUse;
+import industries.angelic.mobrewindmm.common.entity.ElokosaBrain;
+import industries.angelic.mobrewindmm.common.entity.EntityElokosa;
+import industries.angelic.mobrewindmm.common.entity.EntityElokosaHowler;
 import industries.angelic.mobrewindmm.common.entity.EntityFrostmaw;
 import industries.angelic.mobrewindmm.common.entity.EntityFrozen;
 import industries.angelic.mobrewindmm.common.entity.EntityGrottol;
@@ -31,7 +36,9 @@ import industries.angelic.mobrewindmm.common.entity.GrottolBrain;
 import industries.angelic.mobrewindmm.common.entity.LanternFlight;
 import industries.angelic.mobrewindmm.common.entity.NagaFlight;
 import industries.angelic.mobrewindmm.common.item.MMItems;
+import industries.angelic.mobrewindmm.common.item.MoonPaw;
 import industries.angelic.mobrewindmm.compat.LegacyBarakoa;
+import industries.angelic.mobrewindmm.config.ElokosaConfig;
 import industries.angelic.mobrewindmm.config.FrostmawConfig;
 import industries.angelic.mobrewindmm.config.GrottolConfig;
 import industries.angelic.mobrewindmm.config.LanternConfig;
@@ -47,6 +54,7 @@ public class CommonProxy {
             ConfigurationManager.registerConfig(GrottolConfig.class);
             ConfigurationManager.registerConfig(NagaConfig.class);
             ConfigurationManager.registerConfig(FrostmawConfig.class);
+            ConfigurationManager.registerConfig(ElokosaConfig.class);
         } catch (ConfigException e) {
             throw new IllegalStateException("Cannot load Mob Rewind: MM configuration", e);
         }
@@ -62,6 +70,14 @@ public class CommonProxy {
         EntityRegistry.registerModEntity(EntityIceBreath.class, "ice_breath", 6, MobRewindMM.instance, 96, 1, false);
         EntityRegistry.registerModEntity(EntityFrozen.class, "frozen", 7, MobRewindMM.instance, 96, 1, false);
         Replacements.own(MobRewindMM.MODID + ".frostmaw", EntityFrostmaw.class, FrostmawBrain.BEHAVIOR);
+        EntityRegistry.registerModEntity(EntityElokosa.class, "elokosa", 8, MobRewindMM.instance, 128, 1, true);
+        EntityRegistry
+            .registerModEntity(EntityElokosaHowler.class, "elokosa_howler", 9, MobRewindMM.instance, 128, 1, true);
+        Replacements.own(MobRewindMM.MODID + ".elokosa", EntityElokosa.class, ElokosaBrain.BEHAVIOR);
+        Replacements.own(MobRewindMM.MODID + ".elokosa_howler", EntityElokosaHowler.class, ElokosaBrain.BEHAVIOR);
+        MoonPaw.register();
+        PawUse.register();
+        ClawedLog.register();
         FrostEvents frost = new FrostEvents();
         MinecraftForge.EVENT_BUS.register(frost);
         FMLCommonHandler.instance()
@@ -73,10 +89,14 @@ public class CommonProxy {
         MinecraftForge.EVENT_BUS.register(this);
     }
 
+    public void paw(int caster, int phase) {}
+
     public void postInit() {
         MMItems.recipes();
         if (MMConfig.disableBarakoa && Loader.isModLoaded("mowziesmobs")) LegacyBarakoa.install();
         for (BiomeGenBase biome : BiomeGenBase.getBiomeGenArray()) {
+            if (ElokosaConfig.spawnWeight > 0 && EntityElokosa.habitat(biome)) EntityRegistry
+                .addSpawn(EntityElokosaHowler.class, ElokosaConfig.spawnWeight, 1, 1, EnumCreatureType.monster, biome);
             if (NagaConfig.spawnWeight > 0 && EntityNaga.habitat(biome)) EntityRegistry
                 .addSpawn(EntityNaga.class, NagaConfig.spawnWeight, 1, 2, EnumCreatureType.monster, biome);
             if (LanternConfig.spawnWeight > 0 && EntityLantern.habitat(biome)) EntityRegistry

@@ -77,13 +77,15 @@ See the [Frostmaw encounter sheet](Frostmaw.md) for attack timing, rewards and A
 
 ### 5. Elokosa and Howler
 
+See the [encounter sheet](Elokosa.md) for the jungle pack, moon cycle, paw effects and test commands.
+
 * Build the jungle pack from a Howler and linked followers. Preserve identity through timid daytime movement,
   dusk transformation, stalking, canopy leaps, combos, the Howler's tail strike and dawn. Include Clawed Logs
-  and their plank and charcoal recipes. Verify the log's actual source before enabling generation.
+  and their plank and charcoal recipes. Add the natural sources with the Umvuthana grove and its minions.
 * Handle all five paws. Full gives Weakness, gibbous Slowness, half Mining Fatigue, crescent Fragility and
   new Eclipse. Test suppression and restoration of other effects, including another mod's potion.
 * Exercise all eight moon phases and both forms. The Forge loot table assigns the new paw to day form and
-  has no explicit night phase 4 entry. Verify this case in game before choosing a fallback. Test a lost leader,
+  has no night phase 4 entry. The pack stays in day form on a new moon. Test a lost leader,
   a split pack across chunks and joining during a transformation.
 
 ### 6. Modern savanna

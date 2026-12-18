@@ -54,9 +54,18 @@ public final class MMAchievements {
         MMItems.ICE_CRYSTAL,
         null);
 
+    public static final Achievement HOWLER = new Achievement(
+        "achievement.mobrewindmm.howler",
+        "mobrewindmm.howler",
+        2,
+        3,
+        MMItems.HOWLER_EGG,
+        null);
+
     private MMAchievements() {}
 
     public static void register() {
+        HOWLER.registerStat();
         GROTTOL.registerStat();
         NAGA.registerStat();
         FROSTMAW.registerStat();
@@ -64,7 +73,7 @@ public final class MMAchievements {
         FORTUNE.registerStat();
         SILK.registerStat();
         AchievementPage.registerAchievementPage(
-            new AchievementPage("Mob Rewind: MM", GROTTOL, FORTUNE, SILK, NAGA, FROSTMAW, THEFT));
+            new AchievementPage("Mob Rewind: MM", GROTTOL, FORTUNE, SILK, NAGA, FROSTMAW, THEFT, HOWLER));
     }
 
     public static void mine(EntityPlayer player, boolean fortune) {

@@ -19,6 +19,8 @@ import cpw.mods.fml.relauncher.SideOnly;
 import industries.angelic.depensurer.api.DepEnsurerAPI;
 import industries.angelic.mobrewind.common.item.ItemMobSpawnEgg;
 import industries.angelic.mobrewindmm.MobRewindMM;
+import industries.angelic.mobrewindmm.common.entity.EntityElokosa;
+import industries.angelic.mobrewindmm.common.entity.EntityElokosaHowler;
 import industries.angelic.mobrewindmm.common.entity.EntityFrostmaw;
 import industries.angelic.mobrewindmm.common.entity.EntityGrottol;
 import industries.angelic.mobrewindmm.common.entity.EntityLantern;
@@ -61,6 +63,20 @@ public final class MMItems {
         EntityNaga::new,
         () -> DepEnsurerAPI.isPresent(MobRewindMM.MODID, "mm182"));
 
+    public static final ItemMobSpawnEgg ELOKOSA_EGG = new ItemMobSpawnEgg(
+        MobRewindMM.MODID,
+        "elokosa",
+        1315350,
+        12666664,
+        EntityElokosa::new,
+        () -> DepEnsurerAPI.isPresent(MobRewindMM.MODID, "mm182"));
+    public static final ItemMobSpawnEgg HOWLER_EGG = new ItemMobSpawnEgg(
+        MobRewindMM.MODID,
+        "elokosa_howler",
+        1315350,
+        6051049,
+        EntityElokosaHowler::new,
+        () -> DepEnsurerAPI.isPresent(MobRewindMM.MODID, "mm182"));
     public static final ItemMobSpawnEgg FROSTMAW_EGG = new ItemMobSpawnEgg(
         MobRewindMM.MODID,
         "frostmaw",
@@ -98,6 +114,12 @@ public final class MMItems {
     private MMItems() {}
 
     public static void register() {
+        ELOKOSA_EGG.setUnlocalizedName("mobrewindmm.spawn_egg_elokosa");
+        HOWLER_EGG.setUnlocalizedName("mobrewindmm.spawn_egg_elokosa_howler");
+        GameRegistry.registerItem(ELOKOSA_EGG, "spawn_egg_elokosa");
+        GameRegistry.registerItem(HOWLER_EGG, "spawn_egg_elokosa_howler");
+        ELOKOSA_EGG.registerDispenserBehavior();
+        HOWLER_EGG.registerDispenserBehavior();
         FROSTMAW_EGG.setUnlocalizedName("mobrewindmm.spawn_egg_frostmaw");
         GameRegistry.registerItem(FROSTMAW_EGG, "spawn_egg_frostmaw");
         FROSTMAW_EGG.registerDispenserBehavior();
