@@ -33,6 +33,7 @@ A Grottol has 20 health and resists knockback. Close in with a suitable tool bef
 The first successful mine or capture unlocks Rock Hound, including when using an enchanted tool.
 The Grottol flips onto its back and bounces. Its legs and claws keep moving through tick 29,
 slow down over the next 12 ticks, then settle for 12 more. Diamonds and XP appear on tick 53.
+The diamonds drop straight down from the center of the overturned body, even after a chunk reload.
 The reference declares 73 ticks, but its base entity subtracts 20 when scheduling removal.
 A burrow gives no drops.
 

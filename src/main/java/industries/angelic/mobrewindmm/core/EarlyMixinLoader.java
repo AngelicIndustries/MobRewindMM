@@ -24,6 +24,7 @@ public final class EarlyMixinLoader extends AngelEarlyMixinLoader {
         return Arrays.asList(
             "minecraft.MixinEclipse",
             "minecraft.client.MixinFrozenLook",
+            "minecraft.client.MixinAxePose",
             "minecraft.client.MixinFrozenMovement");
     }
 }

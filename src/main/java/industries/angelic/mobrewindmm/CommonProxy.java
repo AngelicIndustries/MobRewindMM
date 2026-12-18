@@ -37,6 +37,9 @@ import industries.angelic.mobrewindmm.common.entity.LanternFlight;
 import industries.angelic.mobrewindmm.common.entity.NagaFlight;
 import industries.angelic.mobrewindmm.common.item.MMItems;
 import industries.angelic.mobrewindmm.common.item.MoonPaw;
+import industries.angelic.mobrewindmm.common.savanna.Savanna;
+import industries.angelic.mobrewindmm.common.savanna.Umvuthana;
+import industries.angelic.mobrewindmm.common.wrought.Wrought;
 import industries.angelic.mobrewindmm.compat.LegacyBarakoa;
 import industries.angelic.mobrewindmm.config.ElokosaConfig;
 import industries.angelic.mobrewindmm.config.FrostmawConfig;
@@ -44,12 +47,14 @@ import industries.angelic.mobrewindmm.config.GrottolConfig;
 import industries.angelic.mobrewindmm.config.LanternConfig;
 import industries.angelic.mobrewindmm.config.MMConfig;
 import industries.angelic.mobrewindmm.config.NagaConfig;
+import industries.angelic.mobrewindmm.config.WroughtConfig;
 
 public class CommonProxy {
 
     public void preInit() {
         try {
             ConfigurationManager.registerConfig(MMConfig.class);
+            ConfigurationManager.registerConfig(WroughtConfig.class);
             ConfigurationManager.registerConfig(LanternConfig.class);
             ConfigurationManager.registerConfig(GrottolConfig.class);
             ConfigurationManager.registerConfig(NagaConfig.class);
@@ -85,6 +90,8 @@ public class CommonProxy {
             .register(frost);
         GameRegistry.registerWorldGenerator(new FrostmawSites(), 0);
         MMItems.register();
+        Savanna.register();
+        if (cpw.mods.fml.common.Loader.isModLoaded("mowziesmobs")) Wrought.register();
         MMAchievements.register();
         MinecraftForge.EVENT_BUS.register(this);
     }
@@ -93,6 +100,7 @@ public class CommonProxy {
 
     public void postInit() {
         MMItems.recipes();
+        Savanna.postInit();
         if (MMConfig.disableBarakoa && Loader.isModLoaded("mowziesmobs")) LegacyBarakoa.install();
         for (BiomeGenBase biome : BiomeGenBase.getBiomeGenArray()) {
             if (ElokosaConfig.spawnWeight > 0 && EntityElokosa.habitat(biome)) EntityRegistry
@@ -108,7 +116,8 @@ public class CommonProxy {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onDrops(LivingDropsEvent event) {
-        if (event.entityLiving instanceof EntityGrottol) ((EntityGrottol) event.entityLiving).deferDiamonds(event);
+        if (event.entityLiving instanceof EntityGrottol grottol) grottol.mined.defer(event);
+        if (event.entityLiving instanceof Umvuthana bird) bird.maskDrop.defer(event);
         if (event.entityLiving instanceof EntityFrostmaw) ((EntityFrostmaw) event.entityLiving).deferReward(event);
     }
 }

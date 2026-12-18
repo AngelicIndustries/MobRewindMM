@@ -70,7 +70,7 @@ public final class FrostmawSites implements IWorldGenerator {
     }
 
     // A village can be scheduled before there are villagers or doors to find.
-    private static boolean villageNearby(World world, int cx, int cz) {
+    public static boolean villageNearby(World world, int cx, int cz) {
         if (!world.getWorldInfo()
             .isMapFeaturesEnabled()) return false;
         for (int rx = Math.floorDiv(cx - 10, 32); rx <= Math.floorDiv(cx + 10, 32); rx++) {

@@ -25,12 +25,12 @@ import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraftforge.common.BiomeDictionary;
 import net.minecraftforge.common.ForgeHooks;
-import net.minecraftforge.event.entity.living.LivingDropsEvent;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import industries.angelic.mobrewindmm.client.GrottolMusic;
 import industries.angelic.mobrewindmm.client.GrottolSparkle;
+import industries.angelic.mobrewindmm.common.DeathDrop;
 import industries.angelic.mobrewindmm.common.MMAchievements;
 import industries.angelic.mobrewindmm.common.item.MMItems;
 import industries.angelic.mobrewindmm.config.GrottolConfig;
@@ -49,8 +49,7 @@ public final class EntityGrottol extends EntityCreature implements IMob {
     private final GrottolRailTrip trip = new GrottolRailTrip();
     private int nextClink;
     private int diamonds;
-    private EntityItem mined;
-    private ItemStack pendingDrop;
+    public final DeathDrop mined = new DeathDrop();
     private boolean capturing;
     int fleeing;
     int safeTicks;
@@ -116,7 +115,7 @@ public final class EntityGrottol extends EntityCreature implements IMob {
         tag.setByte("Action", (byte) action());
         tag.setInteger("Flee", fleeing);
         tag.setInteger("Safe", safeTicks);
-        if (pendingDrop != null) tag.setTag("MinedDrop", pendingDrop.writeToNBT(new NBTTagCompound()));
+        mined.write(tag, "MinedDrop");
         if (getHealth() <= 0) tag.setInteger("HitTimer", recentlyHit);
         trip.write(tag);
     }
@@ -128,9 +127,8 @@ public final class EntityGrottol extends EntityCreature implements IMob {
         setAction(MathHelper.clamp_int(tag.getByte("Action"), -IDLE_TICKS, DIG_TICKS));
         fleeing = MathHelper.clamp_int(tag.getInteger("Flee"), 0, 55);
         safeTicks = MathHelper.clamp_int(tag.getInteger("Safe"), 0, 50);
-        pendingDrop = null;
+        mined.read(tag, "MinedDrop");
         if (getHealth() <= 0) {
-            pendingDrop = ItemStack.loadItemStackFromNBT(tag.getCompoundTag("MinedDrop"));
             recentlyHit = MathHelper.clamp_int(tag.getInteger("HitTimer"), 0, 100);
             dataWatcher.updateObject(DEATH, (byte) deathTime);
         }
@@ -258,18 +256,13 @@ public final class EntityGrottol extends EntityCreature implements IMob {
             return hit;
         } finally {
             diamonds = 0;
-            mined = null;
+            mined.track(null);
         }
     }
 
     @Override
     protected void dropFewItems(boolean byPlayer, int looting) {
-        if (byPlayer && diamonds > 0) mined = dropItem(Items.diamond, diamonds);
-    }
-
-    // Let Forge apply loot rules first. Only defer our own drop if it survived those rules.
-    public void deferDiamonds(LivingDropsEvent event) {
-        if (mined != null && event.drops.remove(mined)) pendingDrop = mined.getEntityItem();
+        if (byPlayer && diamonds > 0) mined.track(dropItem(Items.diamond, diamonds));
     }
 
     @Override
@@ -315,10 +308,13 @@ public final class EntityGrottol extends EntityCreature implements IMob {
             if (!worldObj.isRemote) dataWatcher.updateObject(DEATH, (byte) deathTime);
             return;
         }
-        if (!worldObj.isRemote && pendingDrop != null) {
-            ItemStack drop = pendingDrop;
-            pendingDrop = null;
-            entityDropItem(drop, 0);
+        if (!worldObj.isRemote && mined.ready()) {
+            // The resting body box is centered at (0, -.5, -1) around the pivot (0, 19, 0).
+            // Its final flip is -3.5 radians on top of the ten-degree rest tilt.
+            double tilt = -Math.toRadians(10) - 3.5;
+            double y = 19 - .5 * Math.cos(tilt) + Math.sin(tilt);
+            double z = -.5 * Math.sin(tilt) - Math.cos(tilt);
+            mined.release(this, 0, 1.5078125 - y / 16, z / 16);
         }
         // Vanilla awards XP and removes the entity when its counter reaches 20.
         deathTime = 19;

@@ -64,9 +64,9 @@ Choose free slots on both sides if another mod uses either. Restart after changi
 
 ## Clawed Logs
 
-One log crafts into four jungle planks or smelts into one charcoal. In 1.8.2 the grove and its
-Umvuthana minions supply the logs. Those sources belong to the [savanna stage](Savanna.md).
-For now use Creative. The ends use the 1.7.10 jungle log texture because vanilla lacks stripped logs.
+Find logs in the [grove](Savanna.md) or trade with its residents. Look for offers of one log for four
+gold nuggets or two logs for seven. One log crafts into four jungle planks or smelts into one charcoal.
+The ends use the 1.7.10 jungle log texture because vanilla lacks stripped logs.
 
 ## Checks and remaining work
 

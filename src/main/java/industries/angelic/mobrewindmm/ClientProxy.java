@@ -16,10 +16,12 @@ import industries.angelic.mobrewindmm.client.NagaEffects;
 import industries.angelic.mobrewindmm.client.RenderElokosa;
 import industries.angelic.mobrewindmm.client.RenderFrostmaw;
 import industries.angelic.mobrewindmm.client.RenderGrottol;
+import industries.angelic.mobrewindmm.client.RenderGrove;
 import industries.angelic.mobrewindmm.client.RenderIceBall;
 import industries.angelic.mobrewindmm.client.RenderLantern;
 import industries.angelic.mobrewindmm.client.RenderNaga;
 import industries.angelic.mobrewindmm.client.RenderPoisonBall;
+import industries.angelic.mobrewindmm.client.WroughtClient;
 import industries.angelic.mobrewindmm.common.entity.EntityElokosa;
 import industries.angelic.mobrewindmm.common.entity.EntityElokosaHowler;
 import industries.angelic.mobrewindmm.common.entity.EntityFrostmaw;
@@ -31,6 +33,7 @@ import industries.angelic.mobrewindmm.common.entity.EntityLantern;
 import industries.angelic.mobrewindmm.common.entity.EntityNaga;
 import industries.angelic.mobrewindmm.common.entity.EntityPoisonBall;
 import industries.angelic.mobrewindmm.compat.AnExtraTouchShakes;
+import industries.angelic.mobrewindmm.compat.ScorchedTracks;
 
 public final class ClientProxy extends CommonProxy {
 
@@ -47,6 +50,8 @@ public final class ClientProxy extends CommonProxy {
     @Override
     public void preInit() {
         super.preInit();
+        RenderGrove.register();
+        if (Loader.isModLoaded("pastfootsteps")) ScorchedTracks.register();
         if (Loader.isModLoaded("anextratouch")) registerCamera();
         RenderElokosa pack = new RenderElokosa();
         RenderingRegistry.registerEntityRenderingHandler(EntityElokosa.class, pack);
@@ -64,6 +69,12 @@ public final class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(EntityGrottol.class, new RenderGrottol());
         RenderingRegistry.registerEntityRenderingHandler(EntityNaga.class, new RenderNaga());
         RenderingRegistry.registerEntityRenderingHandler(EntityPoisonBall.class, new RenderPoisonBall());
+    }
+
+    @Override
+    public void postInit() {
+        super.postInit();
+        if (Loader.isModLoaded("mowziesmobs")) WroughtClient.register();
     }
 
     @Optional.Method(modid = "anextratouch")

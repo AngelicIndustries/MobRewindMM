@@ -14,6 +14,8 @@ import cpw.mods.fml.relauncher.SideOnly;
 
 public final class ClawedLog extends BlockLog {
 
+    public static final ClawedLog INSTANCE = new ClawedLog();
+
     private ClawedLog() {
         setBlockName("mobrewindmm.clawed_log");
     }
@@ -36,7 +38,7 @@ public final class ClawedLog extends BlockLog {
     }
 
     public static void register() {
-        ClawedLog block = new ClawedLog();
+        ClawedLog block = INSTANCE;
         GameRegistry.registerBlock(block, "clawed_log");
         GameRegistry.addShapelessRecipe(new ItemStack(Blocks.planks, 4, 3), block);
         GameRegistry.addSmelting(block, new ItemStack(Items.coal, 1, 1), .15F);

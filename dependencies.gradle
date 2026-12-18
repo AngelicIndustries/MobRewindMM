@@ -64,6 +64,7 @@ dependencies {
     // Client-only camera integration. AnExtraTouch uses GTNHLib's runtime JOML.
     compileOnly("industries.angelic.anextratouch:AnExtraTouch:c49b5f4-snapshot:dev") { transitive = false }
     compileOnly("org.joml:joml:1.10.9")
+    compileOnly("industries.angelic.pastfootsteps:PastFootsteps:0.0.1:dev") { transitive = false }
     // Optional Ice Statue support on both sides.
     compileOnly("industries.angelic.uraltezauber:UralteZauber:a3d53f4-snapshot:dev") { transitive = false }
 
@@ -82,6 +83,9 @@ dependencies {
     implementation("industries.angelic.salamander:Salamander:c897c64-snapshot:dev")
     implementation(depEnsurerDependency)
 
+    // Only the late-loaded encounter hooks link against the legacy classes.
+    compileOnly(rfg.deobf("curse.maven:llibrary-243298:5718845"))
+    compileOnly(rfg.deobf("curse.maven:mowzies-mobs-250498:2327392"))
     if (project.hasProperty("legacyMM")) {
         runtimeOnlyNonPublishable(rfg.deobf("curse.maven:llibrary-243298:5718845"))
         runtimeOnlyNonPublishable(rfg.deobf("curse.maven:mowzies-mobs-250498:2327392"))

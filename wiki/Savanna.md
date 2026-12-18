@@ -18,10 +18,142 @@ Riders and mounts are separated when a disabled mob is saved.
 Masks, weapons, Foliaaths and Wroughtnauts stay available. The setting has no effect without legacy MM.
 It does not control the modern Umvuthana or Umvuthi.
 
-## Planned encounters
+## Visiting a grove
 
-Add the grove as a destination and give roaming Raptor parties their own switch.
-Allow a legacy mask to serve as a disguise. Integrate this with the [backport plan](Backport.md).
+Look in new Overworld savanna chunks with structures enabled. Get a disguise from a grove chest,
+a dropped mask or the old mod. All six modern masks can roll in grove loot. Equip the mask in the
+helmet slot before entering sight. Changing hats during a fight does not clear aggression.
+Hitting a resident alerts nearby defenders.
+
+Wild Umvuthana have a 33.3% chance to drop the mask they wear in both Creative and Survival.
+Each Looting level adds 20 percentage points. The mask appears where the animation leaves it
+after 70 ticks. Summoned companions do not drop extra masks.
+The six masks and Sol Visage follow the wearer's head, including with Even Mo' Bends installed.
+
+Right-click an idle resident to see their current offer. They trade food, feathers, gold nuggets,
+Clawed Logs and other supplies. Put the payment in the lower slot and confirm the offer. Closing
+the screen returns unused payment. Nine pieces of tall grass craft a block of thatch.
+
+Right-click Umvuthi while disguised. The default price is seven **gold blocks**. Shift-click the blocks
+into the payment slot and press Trade. After that, the same player can use Replenish for free at
+that throne. Umvuthi saves paid player UUIDs. A different player or a different boss needs a new
+payment. Killing the boss ends trading there, even if you already paid.
+
+## Sun's Blessing
+
+Start with an empty hand. The default 60-minute timer starts on the first successful cast.
+The server checks the blessing, target and cooldown. The modern effect is separate from the
+legacy blessing. While the legacy blessing is active its handler keeps the controls.
+
+| Input | Spell | Effect | Cooldown | Time spent |
+| --- | --- | --- | --- | --- |
+| Use | Sunstrike | Aim at the top of a block within 15 blocks under open sky. Impact on tick 35 hits within three blocks. | 15 ticks | None |
+| Sneak and attack | Solar Flare | Push nearby enemies away. | 30 ticks | None |
+| Sneak and use | Solar Beam | Follow the player's aim up to 20 blocks. Solid blocks stop the beam. | 95 ticks | 5 minutes |
+| Sneak and press both | Supernova | Pull enemies inward and release an expanding blast. Press the buttons within two ticks of each other. | 100 ticks | 60 minutes |
+
+## The fight and the Sol Visage
+
+Umvuthi has 150 health and stays on his throne. Watch the ground for Sunstrike, expect Solar Flare
+at close range and watch for guards. After 45 accumulated damage he can call Cranes. Break their
+line of sight or kill them to remove Sunblock. It protects Umvuthi from direct damage and heals him.
+At 60 percent health or less he can use Solar Beam and Supernova. Keep pressure on him to stop
+out-of-combat healing.
+
+A player kill drops the Sol Visage at the final mask position after Umvuthi's 115-tick death
+animation. Wear it and right-click a mask in hand to summon a follower.
+In Survival this spends the mask and two points of Visage durability. Right-click your follower
+to recall it. A successful recall returns the original item, including its damage, name and tags.
+With a full inventory the mask drops on the ground. Creative summons do not generate a spare mask.
+The roster counts unloaded followers toward the limit. Loaded followers retract if their owner is
+dead or missing after the first 30 ticks.
+
+| Mask | Worn effect | Follower |
+| --- | --- | --- |
+| Fury | Strength | Fighter |
+| Fear | Speed | Fighter |
+| Rage | Haste | Fighter |
+| Bliss | Jump Boost | Fighter |
+| Misery | Resistance | Fighter |
+| Faith | Health Boost | Crane healer |
+
+## Sunlight and footprints
+
+Umvuthi and Umvuthana have separate pulses for the sun and the glow around it. Smoke rises
+from the animated sun position. Umvuthi's glow is larger and follows the sun during attacks.
+
+Without shaders, Umvuthi has a white core with four translucent shells. Umvuthana use the
+original sun sprite. Both have a bright yellow glow with a stepped circular edge.
+
+With shaders, both use a smooth white disc and a warm halo based on Complementary Unbound's
+midday sun. This palette stays the same across packs and at night. Depth testing keeps the
+light behind masks and terrain. Vintage Damage Indicators portraits use the same sun as the
+world, including when switching shaders. Uralte Zauber is optional.
+
+With Angelica dynamic lights enabled, Umvuthi emits level 15 light and Umvuthana emit level 9.
+Supernova can use their gold RGB values. Shader packs that take over world lighting may suppress
+dynamic lights. These are visual effects and do not change spawn conditions.
+
+[Past Footsteps](https://github.com/AngelicIndustries/PastFootsteps) is optional on the client.
+With footprints enabled, Umvuthana leave smoking three-toed tracks and players with Sun's Blessing
+leave smaller prints. They cool from gold to charcoal over the first 30 percent of their lifetime.
+In dry weather the tracks last ten seconds for birds and five seconds for players. Past Footsteps
+controls gait, contact positions, size, density, viewing distance and weather shortening.
+The version with the footprint replacement hook skips the ordinary shoe print on a scorched step.
+Older builds with the contact listener may show both. Without Past Footsteps there are no scorched
+tracks. The scorch at the center of a Sunstrike is independent of footsteps.
+
+## Spawning and settings
+
+Edit the same `savanna` section as the Barakoa switch. Restart after changing spawns or potion IDs.
+
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| `groves` | true | Generate new groves independently of patrols. |
+| `patrols` | AUTO | Enable modern patrols when legacy MM is absent or Barakoa are disabled. ON and OFF override AUTO. |
+| `patrolWeight` | 5 | Savanna monster spawn weight. Zero disables natural patrols. |
+| `goldBlocks` | 7 | First blessing price on each boss. |
+| `followerLimit` | 10 | Maximum active followers per player. |
+| `blessingMinutes` | 60 | Duration after first use. |
+| `beamCost` and `novaCost` | 5 and 60 | Minutes consumed per cast. |
+| `blessingPotionId` and `sunblockPotionId` | 115 and 116 | Pick two unused IDs on both server and client. |
+
+A Raptor spawn, including its egg, creates one leader and four or five hunters. The group shares
+targets and attack turns through Behavioral. The leader can block frontal hits and counterattack.
+Use the regular Umvuthana egg for one merchant.
+
+Grove candidates use triangular spacing of 25 chunks, separation 8 and salt 23311138. The site must
+be at Y 50 to 100 and clear of villages. Placement waits for a player within six chunks, populated
+terrain in a five-by-five chunk area and a difficulty above Peaceful. The site records its location
+to avoid respawning the boss or refilling chests. Placement attempts five to nine residents.
+
+Dep Ensurer supplies all 14 grove templates, the loot table and client resources from the pinned
+jar. Vanilla 1.7.10 lacks some palette entries. The grove uses acacia, jungle wood and ordinary
+wooden fittings for mangrove and stripped wood, stone for andesite, sandstone and red clay for
+smooth red sandstone, and netherrack for magma. Campfire Backport supplies fires when available.
+Otherwise the grove uses torches. Trades for unavailable campfires and beetroot are skipped.
+
+## Quick checks
+
+Use a flat area and face south for the boss command. Equip a mask before switching to Survival.
+
+```text
+/give <player> mobrewindmm:umvuthana_mask_faith
+/summon mobrewindmm.umvuthi ~ ~ ~5 {Rotation:[180f,0f]}
+/summon mobrewindmm.umvuthana ~3 ~ ~
+/summon mobrewindmm.umvuthana_crane ~4 ~ ~
+/summon mobrewindmm.umvuthana_raptor ~10 ~ ~
+/give <player> mobrewindmm:grant_suns_blessing
+/give <player> mobrewindmm:sol_visage
+```
+
+Right-click the grant item to test casts without a payment. Use separate areas to test trading
+and combat. Try two players at the same throne, close a trade with gold still in the slot, and
+check paid status after reloading. Test recall with a named damaged mask, including a legacy mask.
+
+Remaining comparisons include natural site and patrol frequency in Adventura Arcana, procedural
+movement, attack animation timing, particles and shader visuals. Test joining during an active
+beam and separating owners and followers across chunk and dimension boundaries.
 
 ## What the two jars provide
 
@@ -36,43 +168,3 @@ there. The legacy player handler already listens for Sunstrike and Solar Beam wh
 [Modern 1.8.2](https://www.curseforge.com/minecraft/mc-mods/mowzies-mobs/files/7815705)
 adds two reasons to visit a grove. Trading keeps the boss alive for repeat blessings. Killing him awards
 the Sol Visage and ends that grove's trade. A player can trade first and fight later.
-
-## Grove and rewards
-
-1. Assemble the grove from the 14 templates under `structures/umvuthana/` via Dep Ensurer. Place the throne,
-   firepits, trees, platforms, spikes, thatch and loot. Use new savanna chunks and check village proximity.
-   Persist one boss and one set of loot per site. Use Salamander for the masks, defenders and boss.
-2. Give Umvuthana residents trade and defense states. Check the equipped mask for disguise and trading.
-   Track aggression separately so equipping a mask mid-fight cannot clear an attack by accident.
-3. A masked player can pay Umvuthi seven gold blocks by default. Save paid player UUIDs on that boss so
-   returning players can replenish for free. Test two players, two groves, a restart and an interrupted trade.
-4. The default blessing lasts 60 minutes starting with the first cast. Empty-hand controls cover Sunstrike,
-   Solar Flare, Solar Beam and Supernova. Beam costs five minutes and Supernova costs 60 by default.
-   Handle the two-button Supernova input before spending a single-button cast. Validate casts on the server.
-5. Fighting Umvuthi triggers a stationary boss encounter with solar attacks, summoned defenders and Crane
-   healers providing Sunblock. Implement Behavioral states for telegraphs, interruptions, targeting, summons,
-   healing and recovery. Test line of sight, boss reset and joining during a beam.
-6. A player kill drops the Sol Visage. Wear it and use a mask to summon a follower. The five familiar
-   masks yield fighters. The new Mask of Faith gives Health Boost when worn and summons a Crane when used
-   with the Visage. Cap followers at ten by default. Recall must return the correct mask exactly once.
-
-## Roaming parties
-
-The [modern hunting group](https://modrinth.com/mod/mowzies-mobs) has a Raptor leader that blocks and
-counters while followers surround prey and take turns attacking. Give the group shared target and attack
-turn state in Behavioral. Recover from lost leaders, unloads and blocked attacks. The modern spawn weight
-is 5 with one leader per group. Count followers separately. Avoid doubling patrols in legacy savannas.
-
-## Planned compatibility rules
-
-| Feature | With 1.2.99 in Adventura Arcana | Without 1.2.99 |
-| --- | --- | --- |
-| Grove, trading and boss | Enabled | Same |
-| Roaming groups | Default to modern patrols only when legacy Barakoa are disabled | Enable modern patrols with the grove |
-| Masks | Accept legacy masks for disguise and summoning. Preserve item and damage on recall | Supply all six modern masks |
-| Blessing | Keep the modern effect separate. Reject overlapping casts and test both handlers | Modern effect only |
-
-The legacy mask bridge is a pack adaptation. Test a complete survival route with modern patrols off,
-including access to the first disguise. Check all six masks in grove loot. Do not patch legacy targeting,
-rewrite old saves or require the legacy jar. If the pack needs a change to a legacy handler, isolate it
-in AdventuraArcanaCore behind a switch.

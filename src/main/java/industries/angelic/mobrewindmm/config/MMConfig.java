@@ -12,5 +12,42 @@ public final class MMConfig {
     @Config.RequiresMcRestart
     public static boolean disableBarakoa;
 
+    @Config.DefaultBoolean(true)
+    public static boolean groves = true;
+
+    @Config.Comment("Modern patrols. AUTO avoids overlap with active legacy Barakoa. ON or OFF overrides this.")
+    @Config.RequiresMcRestart
+    @Config.DefaultString("AUTO")
+    public static String patrols = "AUTO";
+
+    @Config.DefaultInt(5)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int patrolWeight = 5;
+    @Config.DefaultInt(7)
+    @Config.RangeInt(min = 0, max = 64)
+    public static int goldBlocks = 7;
+    @Config.DefaultInt(10)
+    @Config.RangeInt(min = 0, max = 100)
+    public static int followerLimit = 10;
+    @Config.DefaultInt(60)
+    @Config.RangeInt(min = 1, max = 1440)
+    public static int blessingMinutes = 60;
+    @Config.DefaultInt(5)
+    @Config.RangeInt(min = 0, max = 1440)
+    public static int beamCost = 5;
+    @Config.DefaultInt(60)
+    @Config.RangeInt(min = 0, max = 1440)
+    public static int novaCost = 60;
+
+    @Config.DefaultInt(115)
+    @Config.RangeInt(min = 1, max = 127)
+    @Config.RequiresMcRestart
+    public static int blessingPotionId = 115;
+    @Config.DefaultInt(116)
+    @Config.RangeInt(min = 1, max = 127)
+    @Config.RequiresMcRestart
+    public static int sunblockPotionId = 116;
+
     private MMConfig() {}
 }

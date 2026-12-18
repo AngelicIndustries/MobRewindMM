@@ -26,7 +26,7 @@ public final class RenderLantern extends RenderLiving implements EyePassRenderer
     private static final ResourceLocation TEXTURE = new ResourceLocation(
         MobRewindMM.MODID,
         "textures/entity/mmlantern.png");
-    private static final ResourceLocation HALO = new ResourceLocation(MobRewindMM.MODID, "textures/particle/glow.png");
+    static final ResourceLocation HALO = new ResourceLocation(MobRewindMM.MODID, "textures/items/glow.png");
 
     public RenderLantern() {
         super(new LanternModel(false), 0.6F);
@@ -52,7 +52,7 @@ public final class RenderLantern extends RenderLiving implements EyePassRenderer
         }
     }
 
-    private static boolean shadersActive() {
+    static boolean shadersActive() {
         return ANGELICA && hasShaderPack();
     }
 
@@ -63,7 +63,7 @@ public final class RenderLantern extends RenderLiving implements EyePassRenderer
     }
 
     @Optional.Method(modid = "angelica")
-    private static boolean shadowPass() {
+    static boolean shadowPass() {
         return IrisApi.getInstance()
             .isRenderingShadowPass();
     }

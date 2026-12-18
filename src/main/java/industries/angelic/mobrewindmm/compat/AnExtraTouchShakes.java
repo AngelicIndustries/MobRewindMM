@@ -34,6 +34,9 @@ public final class AnExtraTouchShakes {
             case "frostmaw.roar" -> shake(sound, 45, 0.03F, 80);
             case "frostmaw.step" -> shake(sound, 20, 0.03F, 10);
             case "frostmaw.slam" -> shake(sound, 30, 0.1F, 20);
+            case "wroughtnaut.axe_land" -> shake(sound, 20, .3F, 10);
+            case "wroughtnaut.stomp" -> shake(sound, 25, .1F, 20);
+            case "wroughtnaut.slam" -> shake(sound, 10, .05F, 10);
         }
     }
 

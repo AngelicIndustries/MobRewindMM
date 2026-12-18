@@ -3,6 +3,7 @@ package industries.angelic.mobrewindmm.client;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -37,6 +38,7 @@ final class ModelRig {
 
     enum Source {
 
+        WROUGHTNAUT("Wroughtnaut", 74, 72, 43),
         GROTTOL("Grottol", 44, 42, 35),
         NAGA("Naga", 97, 93, 74),
         BALL("PoisonBall", 2, 0, 2),
@@ -67,25 +69,34 @@ final class ModelRig {
 
     ModelRig(ModelBase model, Source source) {
         this.source = source;
-        try (InputStream input = DepEnsurerAPI.open(MobRewindMM.MODID, "mm182", source.path)) {
-            if (input == null) throw new IOException("Missing " + source.path);
-            byte[] data = ByteStreams.toByteArray(input);
-            // Forge's ASM 5 rejects Java 17's header. This model uses only Java 8 constant pool tags.
-            data[7] = Opcodes.V1_8;
-            ClassNode node = new ClassNode();
-            new ClassReader(data).accept(node, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+        try {
+            ClassNode node = readClass(source.path);
             for (MethodNode method : node.methods) {
-                if ("<init>".equals(method.name)) readBones(model, method);
+                if ("<init>".equals(method.name) && (source != Source.WROUGHTNAUT || method.desc.equals("(Z)V")))
+                    readBones(model, method);
                 if ("animate".equals(method.name) && (method.access & Opcodes.ACC_BRIDGE) == 0) readClips(method);
             }
             if (bones.size() != source.parts
                 || source == Source.GROTTOL
                     && (clip("IDLE").end != 47 || clip("DIE").end != 53 || clip("BURROW").end != 60)
+                || source == Source.WROUGHTNAUT && clips.size() != 12
                 || source == Source.NAGA && clips.size() != 9
                 || source == Source.FROSTMAW && clips.size() != 14)
                 throw new IllegalStateException("Unexpected skeleton or animation lengths for " + source);
         } catch (IOException | RuntimeException e) {
             throw new IllegalStateException("Cannot read " + source + " model data from Mowzie's Mobs 1.8.2", e);
+        }
+    }
+
+    static ClassNode readClass(String path) throws IOException {
+        try (InputStream input = DepEnsurerAPI.open(MobRewindMM.MODID, "mm182", path)) {
+            if (input == null) throw new IOException("Missing " + path);
+            byte[] data = ByteStreams.toByteArray(input);
+            // Forge's ASM 5 rejects Java 17's header. This model uses only Java 8 constant pool tags.
+            data[7] = Opcodes.V1_8;
+            ClassNode node = new ClassNode();
+            new ClassReader(data).accept(node, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+            return node;
         }
     }
 
@@ -103,6 +114,8 @@ final class ModelRig {
     private void readBones(ModelBase model, MethodNode method) {
         int links = 0, boxes = 0;
         for (AbstractInsnNode op : method.instructions.toArray()) {
+            // The eye pivots after the last attachment are calculated, not literals.
+            if (source == Source.WROUGHTNAUT && links == source.links) break;
             if (op.getOpcode() == Opcodes.PUTFIELD) {
                 FieldInsnNode field = (FieldInsnNode) op;
                 if (field.desc.startsWith("L") && field.desc.endsWith("/AdvancedModelRenderer;")) {
@@ -172,7 +185,6 @@ final class ModelRig {
 
     private void readClips(MethodNode method) {
         Clip clip = null;
-        List<Offset> pose = null;
         String key = null;
         AbstractInsnNode otherArm = null;
         for (AbstractInsnNode op : method.instructions.toArray()) {
@@ -182,7 +194,8 @@ final class ModelRig {
                 clips.put(key + "_OTHER", clip);
                 otherArm = null;
             }
-            if (op.getOpcode() == Opcodes.GETFIELD && "swingWhichArm".equals(((FieldInsnNode) op).name)) {
+            if (op.getOpcode() == Opcodes.GETFIELD && ("swingWhichArm".equals(((FieldInsnNode) op).name)
+                || "ATTACK_THRICE".equals(key) && "swingDirection".equals(((FieldInsnNode) op).name))) {
                 otherArm = ((JumpInsnNode) op.getNext()).label;
             }
             if (!(op instanceof MethodInsnNode)) continue;
@@ -193,14 +206,12 @@ final class ModelRig {
                     String name = field(op, 1);
                     clip = new Clip();
                     key = name.replace("_ANIMATION", "");
+                    if (source == Source.WROUGHTNAUT && clips.containsKey(key)) key += "_OTHER";
                     clips.put(key, clip);
                 }
-                case "startKeyframe", "resetKeyframe" -> {
-                    pose = new ArrayList<>();
-                    clip.add(duration(op), pose);
-                }
-                case "setStaticKeyframe" -> clip.add(duration(op), pose);
-                case "rotate", "move" -> pose.add(
+                case "startKeyframe", "resetKeyframe" -> clip.begin(duration(op));
+                case "setStaticKeyframe" -> clip.hold(duration(op));
+                case "rotate", "move" -> clip.pose.add(
                     new Offset(
                         bone(field(op, 4)),
                         "move".equals(call.name),
@@ -231,7 +242,7 @@ final class ModelRig {
         return ((FieldInsnNode) before(op, index)).name;
     }
 
-    private static float number(AbstractInsnNode op, int index) {
+    static float number(AbstractInsnNode op, int index) {
         AbstractInsnNode arg = before(op, index);
         if (arg instanceof LdcInsnNode) return ((Number) ((LdcInsnNode) arg).cst).floatValue();
         if (arg instanceof IntInsnNode) return ((IntInsnNode) arg).operand;
@@ -348,9 +359,16 @@ final class ModelRig {
     static final class Clip {
 
         private final List<Frame> frames = new ArrayList<>();
+        // A leading hold keeps the base pose, including on the alternate swing track.
+        private List<Offset> pose = Collections.emptyList();
         private int end;
 
-        void add(int duration, List<Offset> pose) {
+        private void begin(int duration) {
+            pose = new ArrayList<>();
+            hold(duration);
+        }
+
+        private void hold(int duration) {
             end += duration;
             frames.add(new Frame(end, pose));
         }

@@ -1,14 +1,5 @@
 package industries.angelic.mobrewindmm.client;
 
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.Reader;
-import java.nio.charset.StandardCharsets;
-
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.IReloadableResourceManager;
-import net.minecraft.client.resources.IResourceManager;
-import net.minecraft.client.resources.IResourceManagerReloadListener;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -17,11 +8,7 @@ import org.lwjgl.opengl.GL11;
 import com.geckolib.animation.AnimationProcessor;
 import com.geckolib.animation.state.ModelPose;
 import com.geckolib.cache.animation.Animation;
-import com.geckolib.cache.animation.BakedAnimations;
-import com.geckolib.cache.model.BakedGeoModel;
-import com.geckolib.loading.loader.GeckoLibGsonLoader;
 import com.geckolib.loading.math.MolangContext;
-import com.geckolib.model.GeoModel;
 import com.geckolib.renderer.GeoEntityRenderer;
 import com.geckolib.renderer.base.RenderPassInfo;
 import com.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer;
@@ -34,8 +21,6 @@ import industries.angelic.mobrewindmm.common.entity.EntityElokosa.Action;
 /** Resolve the pack's geometry and clips through Dep Ensurer, including resource pack overrides. */
 public final class RenderElokosa extends GeoEntityRenderer<EntityElokosa> {
 
-    private static final ResourceLocation GEO = asset("geo/elokosa.geo.json"),
-        ANIM = asset("animations/elokosa.animation.json");
     private static final ResourceLocation NORMAL = skin(""), ELITE = skin("_elite"), BLEND = skin("_transforming");
     private static final ResourceLocation[] MARKS = { skin("_paw_full"), skin("_paw_gibbous"), skin("_paw_half"),
         skin("_paw_crescent") };
@@ -50,9 +35,7 @@ public final class RenderElokosa extends GeoEntityRenderer<EntityElokosa> {
     }
 
     public RenderElokosa() {
-        super(new PackModel(), .45F);
-        ((IReloadableResourceManager) Minecraft.getMinecraft()
-            .getResourceManager()).registerReloadListener((PackModel) model);
+        super(new RuntimeModel<>("elokosa", "elokosa", e -> e.howler() ? ELITE : NORMAL), .45F);
         addRenderLayer(new AutoGlowingGeoLayer<>(this));
         addRenderLayer(new TextureLayerGeoLayer<EntityElokosa>(this, BLEND) {
 
@@ -81,70 +64,6 @@ public final class RenderElokosa extends GeoEntityRenderer<EntityElokosa> {
     @Override
     protected float getDeathMaxRotation(net.minecraft.entity.EntityLivingBase entity) {
         return 0;
-    }
-
-    private static final class PackModel extends GeoModel<EntityElokosa> implements IResourceManagerReloadListener {
-
-        private BakedGeoModel geometry;
-        private BakedAnimations clips;
-
-        @Override
-        public void onResourceManagerReload(IResourceManager manager) {
-            geometry = null;
-            clips = null;
-        }
-
-        private Reader read(ResourceLocation key) throws IOException {
-            return new InputStreamReader(
-                Minecraft.getMinecraft()
-                    .getResourceManager()
-                    .getResource(key)
-                    .getInputStream(),
-                StandardCharsets.UTF_8);
-        }
-
-        private void load() {
-            if (clips != null) return;
-            GeckoLibGsonLoader loader = new GeckoLibGsonLoader();
-            try (Reader geo = read(GEO); Reader anim = read(ANIM)) {
-                geometry = loader.loadModel(GEO, geo);
-                clips = loader.loadAnimations(anim);
-            } catch (IOException failure) {
-                throw new IllegalStateException("Missing Elokosa assets from mm182", failure);
-            }
-        }
-
-        @Override
-        public ResourceLocation getModelResource(EntityElokosa e) {
-            return GEO;
-        }
-
-        @Override
-        public ResourceLocation getAnimationResource(EntityElokosa e) {
-            return ANIM;
-        }
-
-        @Override
-        public ResourceLocation getTextureResource(EntityElokosa e) {
-            return e.howler() ? ELITE : NORMAL;
-        }
-
-        @Override
-        public BakedGeoModel getBakedModel(ResourceLocation path) {
-            load();
-            return geometry;
-        }
-
-        @Override
-        public BakedAnimations getBakedAnimations(EntityElokosa e) {
-            load();
-            return clips;
-        }
-
-        @Override
-        public Animation getBakedAnimation(EntityElokosa e, String name) {
-            return getBakedAnimations(e).getAnimation(name);
-        }
     }
 
     private static void hide(ModelPose pose, String bone, boolean hidden) {

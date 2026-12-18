@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "entities": {
+    "mobrewindmm.umvuthana": { "gait": "biped", "referenceWidth": 0.7 },
+    "mobrewindmm.umvuthana_raptor": { "parent": "mobrewindmm.umvuthana", "referenceWidth": 0.9 },
+    "mobrewindmm.umvuthana_crane": { "parent": "mobrewindmm.umvuthana_raptor" },
+    "mobrewindmm.umvuthana_follower_raptor": { "parent": "mobrewindmm.umvuthana" },
+    "mobrewindmm.umvuthana_follower_player": { "parent": "mobrewindmm.umvuthana" },
+    "mobrewindmm.umvuthana_crane_player": { "parent": "mobrewindmm.umvuthana_crane" }
+  }
+}

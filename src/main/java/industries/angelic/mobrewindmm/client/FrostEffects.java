@@ -1,5 +1,7 @@
 package industries.angelic.mobrewindmm.client;
 
+import java.util.function.Predicate;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.ISound;
 import net.minecraft.client.audio.MovingSound;
@@ -25,6 +27,7 @@ import industries.angelic.mobrewindmm.MobRewindMM;
 import industries.angelic.mobrewindmm.common.entity.EntityFrostmaw;
 import industries.angelic.mobrewindmm.common.entity.FrostEvents;
 import industries.angelic.mobrewindmm.config.FrostmawConfig;
+import industries.angelic.mobrewindmm.config.WroughtConfig;
 
 public final class FrostEffects extends Render {
 
@@ -32,7 +35,11 @@ public final class FrostEffects extends Render {
     private static final ResourceLocation FRAME = texture("gui/boss_bar/frostmaw_bar_overlay");
     private static final ResourceLocation ICON = texture("mob_effect/frozen");
     private static final ResourceLocation ICE = texture("entity/frozen");
-    private EntityFrostmaw boss;
+    private static final ResourceLocation IRON_BAR = texture("gui/boss_bar/wroughtnaut_bar_base");
+    private static final ResourceLocation IRON_FRAME = texture("gui/boss_bar/wroughtnaut_bar_overlay");
+    static Predicate<EntityLivingBase> wrought = e -> false;
+    private EntityLivingBase boss;
+    private boolean iron, showBar;
     private Loop theme;
     private ISound background;
 
@@ -66,15 +73,15 @@ public final class FrostEffects extends Render {
     private static void wind(Entity e) {
         if (e.ticksExisted == 1) Minecraft.getMinecraft()
             .getSoundHandler()
-            .playSound(new Loop(e, false));
+            .playSound(new Loop(e, "frostmaw.icebreath"));
     }
 
     private static final class Loop extends MovingSound {
 
         final Entity source;
 
-        Loop(Entity host, boolean music) {
-            super(new ResourceLocation(MobRewindMM.MODID, music ? "frostmaw.theme" : "frostmaw.icebreath"));
+        Loop(Entity host, String cue) {
+            super(new ResourceLocation(MobRewindMM.MODID, cue));
             source = host;
             repeat = true;
             update();
@@ -116,30 +123,36 @@ public final class FrostEffects extends Render {
         if (mc.theWorld != null && mc.thePlayer != null) {
             double best = 50 * 50;
             for (Object object : mc.theWorld.loadedEntityList) {
-                if (!(object instanceof EntityFrostmaw)) continue;
-                EntityFrostmaw candidate = (EntityFrostmaw) object;
+                if (!(object instanceof EntityLivingBase candidate)) continue;
+                if (!(candidate instanceof EntityFrostmaw frost ? frost.awake() : wrought.test(candidate))) continue;
                 double range = candidate.getDistanceSqToEntity(mc.thePlayer);
-                if (range < best && candidate.awake()
-                    && candidate.isEntityAlive()
-                    && mc.thePlayer.canEntityBeSeen(candidate)) {
+                if (range < best && candidate.isEntityAlive() && mc.thePlayer.canEntityBeSeen(candidate)) {
                     best = range;
                     boss = candidate;
                 }
             }
         }
-        if (theme != null && (boss == null || theme.source != mc.thePlayer || theme.isDonePlaying())) {
+        iron = boss != null && !(boss instanceof EntityFrostmaw);
+        showBar = boss != null && (iron ? WroughtConfig.bossBar : FrostmawConfig.hasBossBar);
+        boolean play = boss != null && (!iron || WroughtConfig.music);
+        String cue = iron ? "wroughtnaut.theme" : "frostmaw.theme";
+        if (theme != null && (!play || !cue.equals(
+            theme.getPositionedSoundLocation()
+                .getResourcePath())
+            || theme.source != mc.thePlayer
+            || theme.isDonePlaying())) {
             theme.stop();
             mc.getSoundHandler()
                 .stopSound(theme);
             theme = null;
         }
-        if (theme == null && boss != null) {
+        if (theme == null && play) {
             if (background != null) {
                 mc.getSoundHandler()
                     .stopSound(background);
                 background = null;
             }
-            theme = new Loop(mc.thePlayer, true);
+            theme = new Loop(mc.thePlayer, cue);
             mc.getSoundHandler()
                 .playSound(theme);
         }
@@ -152,7 +165,7 @@ public final class FrostEffects extends Render {
         if (mc.thePlayer == null || mc.gameSettings.hideGUI) return;
         int width = event.resolution.getScaledWidth();
         boolean frozen = FrostEvents.ownFreeze(mc.thePlayer);
-        if (!frozen && (boss == null || !FrostmawConfig.hasBossBar)) return;
+        if (!frozen && (!showBar)) return;
         GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_CURRENT_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_TEXTURE_BIT);
         try {
             GL11.glEnable(GL11.GL_BLEND);
@@ -163,15 +176,25 @@ public final class FrostEffects extends Render {
                     .bindTexture(ICON);
                 Gui.func_146110_a(width - 22, 4, 0, 0, 18, 18, 18, 18);
             }
-            if (boss == null || !FrostmawConfig.hasBossBar) return;
+            if (!showBar) return;
             int x = width / 2 - 91, y = 14;
+            int h = iron ? 4 : 10, sheet = iron ? 8 : 32;
             mc.getTextureManager()
-                .bindTexture(BAR);
-            Gui.func_146110_a(x, y, 0, 0, 182, 10, 256, 32);
-            Gui.func_146110_a(x, y, 0, 10, (int) (183 * boss.getHealth() / boss.getMaxHealth()), 10, 256, 32);
+                .bindTexture(iron ? IRON_BAR : BAR);
+            Gui.func_146110_a(x, y, 0, 0, 182, h, 256, sheet);
+            Gui.func_146110_a(
+                x,
+                y,
+                0,
+                h,
+                Math.min(182, (int) (183 * boss.getHealth() / boss.getMaxHealth())),
+                h,
+                256,
+                sheet);
             mc.getTextureManager()
-                .bindTexture(FRAME);
-            Gui.func_146110_a(x - 3, y - 3, 0, 0, 256, 32, 256, 32);
+                .bindTexture(iron ? IRON_FRAME : FRAME);
+            if (iron) Gui.func_146110_a(x - 5, y - 6, 0, 0, 192, 16, 256, 16);
+            else Gui.func_146110_a(x - 3, y - 3, 0, 0, 256, 32, 256, 32);
             String name = boss.getCommandSenderName();
             mc.fontRenderer.drawStringWithShadow(name, (width - mc.fontRenderer.getStringWidth(name)) / 2, 3, 0xffffff);
         } finally {

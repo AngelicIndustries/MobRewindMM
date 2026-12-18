@@ -13,9 +13,10 @@ Use Forge 10.13.4.1614, mod ID `mobrewindmm`, package `industries.angelic.mobrew
 | [Behavioral](https://github.com/AngelicIndustries/Behavioral) | Start with 0.3.2. Its published dev jar has `Replacements.own`, `Behavior.builder`, both modern selectors and game tests. Sea Monsters uses newer 0.3.3 APIs locally. |
 | [Dep Ensurer](https://github.com/AngelicIndustries/DepEnsurer) | Require 0.0.1 for the early scan, declaration and resource pack. Keep the modern jar off the compile and runtime classpaths. |
 | Salamander and GTNHLib | Start with `c897c64-snapshot` and 0.12.12 respectively for animated geometry and synced config. Match the base mod's AngelLib 1.0.4 and UniMixins setup. |
-| Mowzie's Mobs 1.2.99 | Optional. Enabled with LLibrary in Adventura Arcana. Use `after:mowziesmobs` and guard integration. No compile-time dependency for registry lookups. |
-| AnExtraTouch | Optional client integration for [Frostmaw camera shake](Frostmaw.md#camera-shake). Compile against the c49b5f4 snapshot. |
+| Mowzie's Mobs 1.2.99 | Optional. Enabled with LLibrary in Adventura Arcana. Compile against both jars for the [Wroughtnaut hooks](Backport.md#ferrous-wroughtnaut). Only load those hooks with the legacy mod present. |
+| AnExtraTouch | Optional client integration for [Frostmaw camera shake](Frostmaw.md#camera-shake), Wroughtnaut impacts and axe slams. Compile against the c49b5f4 snapshot. |
 | Uralte Zauber | Optional on both sides. Compile against the a3d53f4 statue API. Use a build with the player camera fix. |
+| [Past Footsteps](https://github.com/AngelicIndustries/PastFootsteps) | Optional client integration for [scorched tracks](Savanna.md#sunlight-and-footprints). Compile against 0.0.1. Use a build with ContactEvents.replaceFootprint to replace the ordinary shoe decal. |
 | Sea Monsters | Reference and coexistence test only. |
 
 The base snapshot's POM requests Behavioral 0.1.0. Exclude the transitive dependency and declare 0.3.2
@@ -27,7 +28,7 @@ Do not pin unpublished APIs in CI. Register items, blocks and entities in common
 effects and networking, then validated spawns in post-init. Keep renderers, sound handlers, input and HUD
 in the client proxy. With Uralte Zauber installed, its Ice Statue handles full freezes, including
 player input and rendering. Otherwise the tracked controller and two client mixins handle them.
-The server owns position corrections. Put any required legacy patches in AdventuraArcanaCore with a switch.
+The server owns position corrections. The late Wroughtnaut mixins run in Mob Rewind: MM on both sides. Client-only gear renderers stay off the server.
 
 ## Separate the two jars
 

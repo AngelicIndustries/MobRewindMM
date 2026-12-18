@@ -10,12 +10,11 @@ to Forge 1.7.10 as an unofficial [Mob Rewind](https://github.com/AngelicIndustri
 * [Frostmaw](Frostmaw.md) covers snowy sites, crystal theft, freezing and optional camera shake.
 * [Elokosa and Howler](Elokosa.md) covers jungle packs, moon phases, hunting and paw effects.
 * [Modern savanna](Savanna.md) separates the new grove from roaming packs and legacy compatibility.
+* [Ferrous Wroughtnaut](Backport.md#ferrous-wroughtnaut) covers the optional legacy boss and gear upgrades.
 * [Integration](Integration.md) covers Behavioral, Dep Ensurer, the original 1.7.10 mod and the build.
 
 ## Progress
 
 The playable encounters are [Lantern](Lantern.md), [Grottol](Grottol.md), [Naga](Naga.md),
-[Frostmaw](Frostmaw.md) and [Elokosa and Howler](Elokosa.md).
+[Frostmaw](Frostmaw.md), [Elokosa and Howler](Elokosa.md) and the [modern savanna](Savanna.md).
 The [legacy Barakoa switch](Savanna.md#legacy-barakoa-switch) applies when the optional legacy mod is present.
-
-The [modern savanna](Savanna.md) is next.

@@ -15,7 +15,7 @@ is the sixth stage. Bluff, the monastery, Tongbi and all geomancy content are ou
 | 1.2.99 already supplies | Decision |
 | --- | --- |
 | Foliaath, baby, seed and growth | Keep the existing family. Check feeding, soil, growth and combat for specific gaps. |
-| Ferrous Wroughtnaut, chamber, axe and helm | Keep the encounter and gear. Compare the weak point, attack windows, axe swing and shockwave before adding any differences. |
+| Ferrous Wroughtnaut, chamber, axe and helm | Keep the existing chamber. See the [combat and equipment comparison](#ferrous-wroughtnaut). |
 | Barakoa hunters, elite, villagers, Barako and unused village pieces | Keep legacy mobs by default. Offer a reversible disable switch. The modern grove can generate independently. |
 | Five masks, dart, blowgun, spear, painted acacia and slab | Reuse compatible items for recipes. Audit changed effects, reach and trades separately. |
 | Sun's Blessing, Sunstrike and Solar Beam | Legacy handles two casts. The modern blessing trade and recharge are missing. |
@@ -90,12 +90,65 @@ See the [encounter sheet](Elokosa.md) for the jungle pack, moon cycle, paw effec
 
 ### 6. Modern savanna
 
-* Follow the [savanna plan](Savanna.md) for groves, Umvuthi, trades, masks, followers and roaming parties.
+* See the [savanna encounter sheet](Savanna.md) for groves, Umvuthi, trades, masks, followers and roaming parties.
 * Test with legacy Barakoa present, disabled and absent. Each setup needs a way to get the first mask.
 
 ## Legacy comparisons
 
-* Audit Foliaath and Wroughtnaut differences before proposing changes. Keep the existing chamber.
+* Audit Foliaath before proposing changes.
+
+### Ferrous Wroughtnaut
+
+With Mowzie's Mobs 1.2.99 and LLibrary installed, Mob Rewind: MM upgrades the existing boss,
+Axe of a Thousand Metals and Wrought Helm in place. The chamber, spawn egg, entity ID,
+rest coordinates and item IDs stay with the legacy mod. Without it, this encounter is absent.
+
+The table compares the two reference jars. The port uses Behavioral for the guard, chase and
+attack decisions. Dep Ensurer supplies the 1.8.2 presentation data, including both directions
+of each combo swing, the player attack clips and the helm geometry.
+
+Both versions have 40 base health and 30 base attack damage. The 105-tick overhead swing deals
+1.5 times base damage on tick 27. Attack from behind on ticks 27 through 84 while the axe is stuck.
+The stomp already sends out ground waves on ticks 10, 12, 14 and 16. Both drop the axe and helm.
+
+| Mechanic | 1.2.99 | Forge 1.8.2 |
+| --- | --- | --- |
+| Wake distance | 5 blocks | 4.5 blocks |
+| Horizontal attack | One 50-tick sweep | Up to three swings, with a forward step and an all-around hit on the third |
+| Overhead tracking | Turns through tick 25 | Turns through tick 20, giving more time to dodge |
+| Overhead selection | 25% chance or forced after four other attacks | 18% chance, with a longer forced interval as health falls |
+| Stomp | Counter above 600 | Counter above 200 in the attack goal. Only grounded targets are hit and knockback resistance matters |
+| Recovery | Applies a regeneration effect when inactive without a target | Heals 0.3 health per tick while inactive outside activation. Nearby player respawns can reset health. Both options default on |
+| Presentation | Legacy textures and sounds | Revised boss and gear textures, boss music, configurable boss bar and camera shake on heavy impacts |
+| Axe of a Thousand Metals | Right-click sweep | Sweep or grounded sneak-right-click slam with a traveling shockwave, debris and camera shake |
+| Wrought Helm | Iron protection | Adds 0.1 knockback resistance. Helm and axe each have an optional durability setting |
+
+The modern combo uses local ticks for each swing. Each eligible follow-up has a 60% chance.
+A live target moving toward the boss extends the follow-up check by five blocks.
+
+| Swing | Clip length | Hit tick | Next swing check |
+| --- | --- | --- | --- |
+| First | 50 | 27 | Tick 37, at or below 90% health, target within 7.5 blocks |
+| Second | 36 | 12 | Tick 23, at or below 60% health, target within 8.5 blocks |
+| Third | 59 | 24 | Ends the chain |
+
+On a player kill, the axe and helm drop when the death sequence ends at tick 110.
+Right-click with the axe for a sweep. Sneak and right-click while grounded to slam.
+The sweep hits on tick 11. The slam hits on tick 14 and sends a wave through radii 1 to 10
+on ticks 16 to 25. The 16-block constant controls damage falloff. The ground fragments
+do not move or break terrain. Both actions share a 30-tick cooldown. Vanilla 1.7.10
+has no shield disable mechanic.
+
+Use the `wroughtnaut` section of `config/mobrewindmm/mobrewindmm.cfg`.
+`bossBar`, `music`, `healsOutOfBattle` and `resetHealthWhenRespawn` default on.
+The reset applies within 40 blocks of the respawn point. `breakableAxe` and
+`breakableHelm` default off. AnExtraTouch supplies optional impact shake.
+
+To test, summon the legacy boss with `/summon mowziesmobs.FerrousWroughtnaut ~ ~ ~`.
+Approach in survival, dodge a vertical strike and hit the exposed sword from behind.
+Check the second and third attacks at 36 and 24 health respectively. Keep a target in
+range for multiple attempts since the follow-ups are random. Leave the encounter and
+return to verify that the boss can settle back at its rest position.
 
 ## Parity checks
 
