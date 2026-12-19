@@ -10,7 +10,7 @@ Use Forge 10.13.4.1614, mod ID `mobrewindmm`, package `industries.angelic.mobrew
 | Dependency | Use |
 | --- | --- |
 | [Mob Rewind](https://github.com/AngelicIndustries/MobRewind) | Optional. MM uses its Poison Resistance for [Naga fang brewing](Naga.md) when available. MM registers its own spawn eggs in either setup. |
-| [Behavioral](https://github.com/AngelicIndustries/Behavioral) | Start with 0.3.2. Its published dev jar has `Replacements.own`, `Behavior.builder`, both modern selectors and game tests. Sea Monsters uses newer 0.3.3 APIs locally. |
+| [Behavioral](https://github.com/AngelicIndustries/Behavioral) | Build against 0.3.2. MM accepts numbered releases from 0.3.2 onward and compatible hash snapshots such as `b0a5a2b-snapshot`. |
 | [Dep Ensurer](https://github.com/AngelicIndustries/DepEnsurer) | Require 0.0.1 for the early scan, declaration and resource pack. Keep the modern jar off the compile and runtime classpaths. |
 | Salamander and GTNHLib | Start with `c897c64-snapshot` and 0.12.12 respectively for animated geometry and synced config. |
 | AngelLib and UniMixins | Install AngelLib 1.0.4 or newer and UniMixins on both sides. |
@@ -23,6 +23,9 @@ Use Forge 10.13.4.1614, mod ID `mobrewindmm`, package `industries.angelic.mobrew
 The default build and dev game run without Mob Rewind. Use `-PwithMobRewind` to test with
 `54f9a30-snapshot` or `-PmobRewindJar=/path/to/dev.jar` for a local build. Both options affect
 only the dev runtime. Use `-PbehavioralJar` and `-PdepEnsurerDir` for local overrides.
+
+Forge orders snapshot hashes as version strings. MM keeps Behavioral mandatory and checks
+hash builds for the `entity.body.Tail` class introduced in 0.3.2 during mod construction.
 
 Do not pin unpublished APIs in CI. Register items, blocks and entities in common pre-init, then recipes,
 effects and networking, then validated spawns in post-init. Keep renderers, sound handlers, input and HUD
