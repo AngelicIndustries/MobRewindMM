@@ -53,20 +53,20 @@ dependencies {
     def behavioralJar = localJar("behavioralJar")
 
     // Pure runtime
-    runtimeOnlyNonPublishable("industries.angelic.wawelauth:WawelAuth:1.0.6:dev")
-    runtimeOnlyNonPublishable("com.github.GTNewHorizons:Hodgepodge:2.8.15:dev")
-    runtimeOnlyNonPublishable("com.github.GTNewHorizons:NotEnoughItems:2.9.23-GTNH:dev")
-    runtimeOnlyNonPublishable("com.github.GTNewHorizons:ModularUI2:2.4.4-1.7.10:dev")
+    runtimeOnlyNonPublishable("industries.angelic.wawelauth:WawelAuth:1.0.7:dev")
+    runtimeOnlyNonPublishable("com.github.GTNewHorizons:Hodgepodge:2.8.28:dev")
+    runtimeOnlyNonPublishable("com.github.GTNewHorizons:NotEnoughItems:2.9.35-GTNH:dev")
+    runtimeOnlyNonPublishable("com.github.GTNewHorizons:ModularUI2:2.4.7-1.7.10:dev")
     runtimeOnlyNonPublishable("curse.maven:archaicfix-677782:6785842")
-    runtimeOnlyNonPublishable("com.github.GTNewHorizons:Angelica:2.2.49:dev")
-    compileOnly("com.github.GTNewHorizons:Angelica:2.2.49:dev") { transitive = false }
+    runtimeOnlyNonPublishable("com.github.GTNewHorizons:Angelica:2.2.59:dev")
+    compileOnly("com.github.GTNewHorizons:Angelica:2.2.59:dev") { transitive = false }
 
     // Client-only camera integration. AnExtraTouch uses GTNHLib's runtime JOML.
-    compileOnly("industries.angelic.anextratouch:AnExtraTouch:c49b5f4-snapshot:dev") { transitive = false }
+    compileOnly("industries.angelic.anextratouch:AnExtraTouch:21a1d02-snapshot:dev") { transitive = false }
     compileOnly("org.joml:joml:1.10.9")
     compileOnly("industries.angelic.pastfootsteps:PastFootsteps:0.0.1:dev") { transitive = false }
     // Optional Ice Statue support on both sides.
-    compileOnly("industries.angelic.uraltezauber:UralteZauber:a3d53f4-snapshot:dev") { transitive = false }
+    compileOnly("industries.angelic.uraltezauber:UralteZauber:7e1605c-snapshot:dev") { transitive = false }
 
     // Optional integration test. The normal build and dev game run without Mob Rewind.
     if (mobRewindJar) {
@@ -79,7 +79,7 @@ dependencies {
 
     // Compile + runtime
     implementation(behavioralJar ? files(behavioralJar) : "industries.angelic.behavioral:Behavioral:${project.property('behavioral.version')}:dev")
-    implementation("com.github.GTNewHorizons:GTNHLib:0.12.12:dev")
+    implementation("com.github.GTNewHorizons:GTNHLib:0.12.21:dev")
     implementation("industries.angelic.angellib:AngelLib:1.0.4:dev")
     implementation("industries.angelic.salamander:Salamander:c897c64-snapshot:dev")
     implementation(depEnsurerDependency)
