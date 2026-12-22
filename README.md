@@ -6,12 +6,12 @@ An unofficial backport of newer Mowzie's Mobs content to Minecraft 1.7.10.
 
 [![hub](images/badges/github.png)](https://github.com/AngelicIndustries/MobRewindMM/releases)
 ![forge](images/badges/forge.png)
+[![67](images/badges/67.png)](https://67minecraft.com/mod/mob-rewind-mm)
 [![cord](images/badges/cord.png)](https://discord.gg/xAWCqGrguG)
 
 <!-- Not published yet
 [![curse](images/badges/curse.png)](https://www.curseforge.com/minecraft/mc-mods/mob-rewind-mm)
 [![modrinth](images/badges/modrinth.png)](https://modrinth.com/mod/mob-rewind-mm)
-[![67](images/badges/67.png)](https://67minecraft.com/mod/mob-rewind-mm)
 [![maven](images/badges/maven.png)](https://maven.angelic.industries/#/releases/industries/angelic/mobrewindmm/MobRewindMM)
 -->
 
