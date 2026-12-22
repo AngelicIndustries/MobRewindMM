@@ -28,16 +28,14 @@ public final class PoisonResistance extends Potion {
         setPotionName("potion.mobrewindmm.poison_resistance");
     }
 
+    public static boolean useSharedEffect() {
+        if (!Loader.isModLoaded("mobrewind")) return false;
+        effect = PotionUtil.getPotionByName("potion.poison_resistance");
+        return effect != null;
+    }
+
     public static void register() {
-        // Mob Rewind registers its effect first and owns poison removal when we share it.
-        if (Loader.isModLoaded("mobrewind")) {
-            effect = PotionUtil.getPotionByName("potion.poison_resistance");
-            if (effect != null) return;
-        }
-        int id = NagaConfig.poisonResistancePotionId;
-        if (id < 1 || id >= potionTypes.length || potionTypes[id] != null) throw new IllegalStateException(
-            "Potion " + id + " unavailable. Change naga.poisonResistancePotionId in mobrewindmm.cfg.");
-        effect = new PoisonResistance(id);
+        if (effect == null) effect = new PoisonResistance(NagaConfig.poisonResistancePotionId);
     }
 
     static PotionEffect create(int duration) {

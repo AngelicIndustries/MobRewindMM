@@ -20,7 +20,6 @@ public final class EarlyMixinLoader extends AngelEarlyMixinLoader {
     @Override
     public List<String> getMixins(Set<String> loadedCoreMods) {
         List<String> mixins = new ArrayList<>();
-        mixins.add("minecraft.MixinPotionCapacity");
         mixins.add("minecraft.MixinPotionEffects");
         if (FMLLaunchHandler.side()
             .isClient())

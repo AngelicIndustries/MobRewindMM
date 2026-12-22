@@ -14,6 +14,8 @@ import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.registry.EntityRegistry;
 import cpw.mods.fml.common.registry.GameRegistry;
+import industries.angelic.behavioral.entity.MobLocomotion;
+import industries.angelic.behavioral.entity.PotionSlots;
 import industries.angelic.behavioral.host.Replacements;
 import industries.angelic.mobrewindmm.common.ClawedLog;
 import industries.angelic.mobrewindmm.common.DisabledMobs;
@@ -83,6 +85,16 @@ public class CommonProxy {
             .registerModEntity(EntityElokosaHowler.class, "elokosa_howler", 9, MobRewindMM.instance, 128, 1, true);
         Replacements.own(MobRewindMM.MODID + ".elokosa", EntityElokosa.class, ElokosaBrain.BEHAVIOR);
         Replacements.own(MobRewindMM.MODID + ".elokosa_howler", EntityElokosaHowler.class, ElokosaBrain.BEHAVIOR);
+        MobLocomotion.protectPackage("industries.angelic.mobrewindmm.common");
+        PotionSlots.ensureCapacity(128);
+        PotionSlots slots = new PotionSlots("config/mobrewindmm/mobrewindmm.cfg");
+        if (!PoisonResistance.useSharedEffect())
+            slots.add("naga.poisonResistancePotionId", NagaConfig.poisonResistancePotionId, 1, 127);
+        slots.add("elokosa.fragilityPotionId", ElokosaConfig.fragilityPotionId, 1, 127)
+            .add("elokosa.eclipsePotionId", ElokosaConfig.eclipsePotionId, 1, 127)
+            .add("savanna.blessingPotionId", MMConfig.blessingPotionId, 1, 127)
+            .add("savanna.sunblockPotionId", MMConfig.sunblockPotionId, 1, 127)
+            .check();
         PoisonResistance.register();
         MoonPaw.register();
         PawUse.register();

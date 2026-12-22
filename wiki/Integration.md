@@ -10,9 +10,9 @@ Use Forge 10.13.4.1614, mod ID `mobrewindmm`, package `industries.angelic.mobrew
 | Dependency | Use |
 | --- | --- |
 | [Mob Rewind](https://github.com/AngelicIndustries/MobRewind) | Optional. MM uses its Poison Resistance for [Naga fang brewing](Naga.md) when available. MM registers its own spawn eggs in either setup. |
-| [Behavioral](https://github.com/AngelicIndustries/Behavioral) | Build against 0.3.2. MM accepts numbered releases from 0.3.2 onward and compatible hash snapshots such as `b0a5a2b-snapshot`. |
+| [Behavioral](https://github.com/AngelicIndustries/Behavioral) | Use `2ea3377-snapshot` or a compatible newer build. |
 | [Dep Ensurer](https://github.com/AngelicIndustries/DepEnsurer) | Require 0.0.1 for the early scan, declaration and resource pack. Keep the modern jar off the compile and runtime classpaths. |
-| Salamander and GTNHLib | Start with `c897c64-snapshot` and 0.12.12 respectively for animated geometry and synced config. |
+| Salamander and GTNHLib | Start with `c897c64-snapshot` and 0.12.21 respectively for animated geometry and synced config. |
 | AngelLib and UniMixins | Install AngelLib 1.0.4 or newer and UniMixins on both sides. |
 | Mowzie's Mobs 1.2.99 | Optional. Enabled with LLibrary in Adventura Arcana. Compile against both jars for the [Wroughtnaut hooks](Backport.md#ferrous-wroughtnaut). Only load those hooks with the legacy mod present. |
 | AnExtraTouch | Optional client integration for [Frostmaw camera shake](Frostmaw.md#camera-shake), Wroughtnaut impacts and axe slams. Compile against the c49b5f4 snapshot. |
@@ -25,7 +25,12 @@ The default build and dev game run without Mob Rewind. Use `-PwithMobRewind` to 
 only the dev runtime. Use `-PbehavioralJar` and `-PdepEnsurerDir` for local overrides.
 
 Forge orders snapshot hashes as version strings. MM keeps Behavioral mandatory and checks
-hash builds for the `entity.body.Tail` class introduced in 0.3.2 during mod construction.
+for the shared `entity.PotionSlots` API during mod construction.
+
+If an effect ID is in use, the log names the conflicting keys in `config/mobrewindmm/mobrewindmm.cfg`
+and suggests IDs free at that point in startup. Check the rest of the pack and use the same IDs on both sides.
+Ars Magica 2 can use 113-116, the defaults for Fragility, Eclipse, Sun's Blessing and Sunblock.
+MM never renumbers effects automatically.
 
 Do not pin unpublished APIs in CI. Register items, blocks and entities in common pre-init, then recipes,
 effects and networking, then validated spawns in post-init. Keep renderers, sound handlers, input and HUD
@@ -125,8 +130,8 @@ reach Forge. The scanner test alone does not verify launch.
    for the data reader. Prototype Salamander with `elokosa.geo.json` and
    `elokosa.animation.json` for both forms and the Howler. Check bones, expressions, layers,
    attachment points and procedural movement. Treat player animations as a separate first/third-person test.
-6. Follow Mob Rewind's `docs/ENTITY_ANIMATION_CONTRACT.md`. Its current `MobLocomotion` ancestry check
-   does not automatically cover our package. Verify a shared base or add a small opt-in API upstream if needed.
+6. Follow Mob Rewind's `docs/ENTITY_ANIMATION_CONTRACT.md`. MM opts its entity package into
+   Behavioral's movement-driven gait during preInit.
    Test server damage and client status 2, then inspect gait and final pivots for 300 ticks after the hit.
 
 ## World generation
@@ -172,7 +177,7 @@ Run the legacy command with both values of `disableBarakoa` in
 
 * Unit test remaps, state transitions, tick windows, loot conditions, biome filters and structure rotation.
   Inspect built jars and sources for upstream files, classes, nested jars and test code.
-* Use warped ticks when supported. The pinned Behavioral 0.3.2 runs in real time. Assert no foreign writes, no skipped hit windows under load, no duplicate
+* Run game tests with warped ticks. Assert no foreign writes, no skipped hit windows under load, no duplicate
   rewards and correct restart behavior. Save failed traces. Compare CPU time per tick at several mob counts.
 * Test an isolated 1.7.10 client pair with the dedicated server and compare against the same encounter on
   1.20.1. Review screenshots and sound timing, including late joins, recoil, low FPS and resource reload.

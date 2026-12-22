@@ -5,14 +5,11 @@ import java.util.Collections;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.MissingModsException;
 import cpw.mods.fml.common.Mod;
-import cpw.mods.fml.common.ModContainer;
 import cpw.mods.fml.common.SidedProxy;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
-import cpw.mods.fml.common.versioning.ArtifactVersion;
 import cpw.mods.fml.common.versioning.VersionParser;
 
 @Mod(
@@ -37,18 +34,11 @@ public final class MobRewindMM {
     public static CommonProxy proxy;
 
     public MobRewindMM() {
-        ModContainer behavioral = Loader.instance()
-            .getIndexedModList()
-            .get("behavioral");
-        ArtifactVersion minimum = VersionParser.parseVersionReference("behavioral@[0.3.2,)");
-        // FML orders hash snapshots by their hash. Tail first shipped in 0.3.2.
-        String version = behavioral.getVersion();
-        boolean compatible = version.matches("[0-9a-f]{7}-snapshot(?:[-+].*)?")
-            ? MobRewindMM.class.getResource("/industries/angelic/behavioral/entity/body/Tail.class") != null
-            : minimum.containsVersion(behavioral.getProcessedVersion());
-        if (!compatible) {
-            LOG.error("Mob Rewind: MM requires Behavioral 0.3.2 or a compatible later build. Found {}.", version);
-            throw new MissingModsException(Collections.singleton(minimum));
+        // Forge compares snapshot hashes lexically. Test for the shared API instead.
+        if (MobRewindMM.class.getResource("/industries/angelic/behavioral/entity/PotionSlots.class") == null) {
+            LOG.error("Mob Rewind: MM needs Behavioral 2ea3377-snapshot or a compatible newer build.");
+            throw new MissingModsException(
+                Collections.singleton(VersionParser.parseVersionReference("behavioral@[2ea3377-snapshot]")));
         }
     }
 
