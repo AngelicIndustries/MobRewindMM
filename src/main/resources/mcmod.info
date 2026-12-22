@@ -10,7 +10,7 @@
 		"updateUrl": "",
 		"authorList": ["Angelic Industries"],
 		"credits": "Mowzie's Mobs - https://www.curseforge.com/minecraft/mc-mods/mowzies-mobs",
-		"logoFile": "",
+		"logoFile": "assets/${modId}/logo.png",
 		"screenshots": [],
 		"parent": "",
 		"requiredMods": ["angellib", "behavioral", "salamander", "depensurer", "gtnhlib"],

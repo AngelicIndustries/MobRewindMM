@@ -2,6 +2,8 @@
 
 An unofficial backport of newer Mowzie's Mobs content to Minecraft 1.7.10.
 
+![logo](images/logo_small.png)
+
 [![hub](images/badges/github.png)](https://github.com/AngelicIndustries/MobRewindMM/releases)
 ![forge](images/badges/forge.png)
 [![cord](images/badges/cord.png)](https://discord.gg/xAWCqGrguG)

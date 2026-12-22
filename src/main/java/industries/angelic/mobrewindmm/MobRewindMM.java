@@ -18,7 +18,11 @@ import cpw.mods.fml.common.versioning.VersionParser;
     version = Tags.VERSION,
     acceptedMinecraftVersions = "[1.7.10]",
     dependencies = "after:mobrewind;required-after:angellib@[1.0.4,);required-after:behavioral;required-after:salamander;"
-        + "required-after:depensurer@[0.0.1,);required-after:gtnhlib;after:mowziesmobs;after:anextratouch;after:uraltezauber;after:pastfootsteps")
+        + "required-after:depensurer@[0.0.1,);required-after:gtnhlib;after:mowziesmobs;after:anextratouch;after:uraltezauber;after:pastfootsteps",
+    customProperties = { @Mod.CustomProperty(k = "license", v = "LGPL-3.0-only"),
+        @Mod.CustomProperty(k = "issueTrackerUrl", v = "https://github.com/AngelicIndustries/MobRewindMM/issues"),
+        @Mod.CustomProperty(k = "iconFile", v = "assets/mobrewindmm/logo.png"),
+        @Mod.CustomProperty(k = "backgroundFile", v = "assets/mobrewindmm/background.png") })
 public final class MobRewindMM {
 
     public static final String MODID = "mobrewindmm";
