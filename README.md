@@ -19,13 +19,15 @@ An unofficial backport of newer Mowzie's Mobs content to Minecraft 1.7.10.
 
 ## Features
 
-* [Lanterns](wiki/Lantern.md), [Grottols](wiki/Grottol.md), [Nagas](wiki/Naga.md) and [Elokosa packs](wiki/Elokosa.md) led by Howlers.
-* [Frostmaw](wiki/Frostmaw.md) with freezing attacks and a stealable Ice Crystal.
-* [Savanna groves](wiki/Savanna.md) with Umvuthana, Umvuthi, masks, trading and the Sun's Blessing.
-* Updated [Ferrous Wroughtnaut](wiki/Backport.md#ferrous-wroughtnaut) attacks and gear, with configurable sword loot by dimension.
-  Requires the original 1.7.10 mod.
+* [Lanterns](https://github.com/AngelicIndustries/MobRewindMM/blob/main/wiki/Lantern.md) drop Luminous Jelly that grants a minute of Night Vision.
+* Mine a [Grottol](https://github.com/AngelicIndustries/MobRewindMM/blob/main/wiki/Grottol.md) for diamonds or capture it with Silk Touch.
+* Craft a dagger or brew Poison Resistance with [Naga fangs](https://github.com/AngelicIndustries/MobRewindMM/blob/main/wiki/Naga.md#rewards).
+* [Elokosa packs](https://github.com/AngelicIndustries/MobRewindMM/blob/main/wiki/Elokosa.md) follow a Howler and change form with the moon.
+* Steal the Ice Crystal from a sleeping [Frostmaw](https://github.com/AngelicIndustries/MobRewindMM/blob/main/wiki/Frostmaw.md) to disable its ice attacks.
+* Trade with Umvuthana and earn the Sun's Blessing from Umvuthi in [savanna groves](https://github.com/AngelicIndustries/MobRewindMM/blob/main/wiki/Savanna.md).
+* The original 1.7.10 mod unlocks updated [Ferrous Wroughtnaut](https://github.com/AngelicIndustries/MobRewindMM/blob/main/wiki/Backport.md#ferrous-wroughtnaut) attacks and gear.
 
-See the [wiki](wiki/Home.md) for spawn conditions, drops and configuration.
+See the [wiki](https://github.com/AngelicIndustries/MobRewindMM/blob/main/wiki/Home.md) for spawn conditions, drops and configuration.
 
 ## Dependencies
 
@@ -38,7 +40,8 @@ Install Mob Rewind: MM and these dependencies on both the client and server.
 * [GTNHLib](https://github.com/GTNewHorizons/GTNHLib) [![curse](images/icons/curse.png)](https://www.curseforge.com/minecraft/mc-mods/gtnhlib) [![modrinth](images/icons/modrinth.png)](https://modrinth.com/mod/gtnhlib) [![git](images/icons/git.png)](https://github.com/GTNewHorizons/GTNHLib/releases)
 * [UniMixins](https://github.com/LegacyModdingMC/UniMixins) [![curse](images/icons/curse.png)](https://www.curseforge.com/minecraft/mc-mods/unimixins) [![modrinth](images/icons/modrinth.png)](https://modrinth.com/mod/unimixins/versions) [![git](images/icons/git.png)](https://github.com/LegacyModdingMC/UniMixins/releases)
 
-Dep Ensurer reads the assets from [Mowzie's Mobs 1.8.2 for Forge 1.20.1](https://www.curseforge.com/minecraft/mc-mods/mowzies-mobs/files/7815705). at runtime.
+Dep Ensurer downloads [Mowzie's Mobs 1.8.2 for Forge 1.20.1](https://www.curseforge.com/minecraft/mc-mods/mowzies-mobs/files/7815705) for its assets on first launch.
+With the CurseForge build of Dep Ensurer, place [the 1.20.1 jar](https://github.com/AngelicIndustries/MobRewindMM/blob/main/wiki/Integration.md#separate-the-two-jars) in `depensurer/jars/` on both sides.
 
 [Mob Rewind](https://github.com/AngelicIndustries/MobRewind) is optional. When installed, both mods share Poison Resistance.
 
@@ -56,7 +59,7 @@ Run `./gradlew build` with JDK 25.
 
 ## License
 
-[LGPL-3.0-only](LICENSE). Mowzie's Mobs assets stay in the original jar under the
+[LGPL-3.0-only](https://github.com/AngelicIndustries/MobRewindMM/blob/main/LICENSE). Mowzie's Mobs assets stay in the original jar under the
 [upstream license](https://www.curseforge.com/minecraft/mc-mods/mowzies-mobs/license).
 
 <br>
