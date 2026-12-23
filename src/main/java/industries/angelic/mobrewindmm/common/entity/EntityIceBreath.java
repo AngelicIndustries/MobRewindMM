@@ -112,7 +112,9 @@ public final class EntityIceBreath extends Entity {
             if (worldObj.rayTraceBlocks(origin, Vec3.createVectorHelper(victim.posX, y, victim.posZ)) == null)
                 FrostEvents.chill(victim, 1, 0.23F);
         }
-        freezeWater(origin);
+        // A player's breath isn't a mob's.
+        if (caster instanceof EntityPlayer || worldObj.getGameRules()
+            .getGameRuleBooleanValue("mobGriefing")) freezeWater(origin);
     }
 
     private boolean covers(double x, double y, double z) {
