@@ -68,7 +68,7 @@ final class NagaWings {
 
     // Each membrane bisects the gap between the ribs that support it. Keeping its
     // underside in the same transform prevents the two surfaces separating on a dive.
-    void tension(float leftShoulder) {
+    void tension() {
         for (Bone strip : web) strip.scaleChildren = true;
         for (int i = 0; i < 3; i++) {
             float gap = ribs[i + 1].rotateAngleY - ribs[i].rotateAngleY;
@@ -82,7 +82,7 @@ final class NagaWings {
         float bend = side * (shoulder.rotateAngleY - shoulder.ry);
         web[4].rotationPointX += 12 * arm.rotateAngleY / OPEN;
         web[4].stretch(2 - bend / 1.5F, 1, 0.915F - bend / 1.2F);
-        web[5].rotationPointX += 14 * side * leftShoulder;
+        web[5].rotationPointX += -14 * side * bend;
         web[5].stretch(1 + bend / 4, 1, 1 - bend / 1.6F);
         web[2].rotationPointY += 0.01F;
         web[3].rotationPointY -= 0.01F;

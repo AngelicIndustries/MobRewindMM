@@ -182,11 +182,11 @@ final class NagaModel extends ModelBase {
         rig.bone("underHead")
             .stretch(1, 1, 1 - 0.2F * open);
         rig.bone("underHead").rotationPointZ += 1.2F * open;
-        right.fold(fold.rotationPointX, correction);
-        left.fold(fold.rotationPointY, correction);
-        float bend = left.shoulder.rotateAngleY - left.shoulder.ry;
-        right.tension(bend);
-        left.tension(bend);
+        // A swoop or fall may have folded the wing already. Avoid rotating the same joints twice.
+        right.fold(Math.max(fold.rotationPointX, mob.terrainFold(true, partial)), correction);
+        left.fold(Math.max(fold.rotationPointY, mob.terrainFold(false, partial)), correction);
+        right.tension();
+        left.tension();
     }
 
     @Override

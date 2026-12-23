@@ -55,6 +55,15 @@ public final class NagaFlight extends Task<EntityNaga> {
         vx = mob.motionX;
         vy = mob.motionY;
         vz = mob.motionZ;
+        boolean room = NagaSpace.canFly(mob);
+        if (!room && mob.action() != Action.HURT_TO_FALL
+            && mob.flight() != Flight.FALLING
+            && (mob.flight() != Flight.FALLEN || mob.action() == Action.GET_UP)) {
+            // Fold and lose lift. Only an attack should put the Naga into its stunned fall.
+            destination = null;
+            mob.pose(Action.NONE, 0, Flight.FALLEN);
+            mob.motionY = vy = Math.min(0, vy);
+        }
         advance(mob, target);
         boolean overWater = mob.isInWater() || mob.handleLavaMovement();
         if (mob.flight() == Flight.FALLING && (mob.onGround || overWater)) {
@@ -63,7 +72,10 @@ public final class NagaFlight extends Task<EntityNaga> {
             vx = vz = 0;
             destination = null;
         }
-        if (mob.flight() == Flight.FALLEN && mob.grounded <= 0 && mob.action() == Action.NONE) mob.start(Action.GET_UP);
+        if (room && mob.flight() == Flight.FALLEN && mob.grounded <= 0 && mob.action() == Action.NONE) {
+            if (mob.onGround || overWater) mob.start(Action.GET_UP);
+            else mob.pose(Action.NONE, 0, Flight.HOVERING);
+        }
         if (mob.flight() != Flight.FALLING && mob.flight() != Flight.FALLEN) {
             boolean near = target != null && mob.getDistanceSqToEntity(target) < 29.5 * 29.5;
             if (mob.action() == Action.NONE || mob.action() == Action.FLAP

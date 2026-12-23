@@ -69,6 +69,9 @@ public final class EntityNaga extends EntityCreature implements IMob {
     int spitDelay, swoopDelay, grounded;
     float reach, depth;
     private int hover, flap;
+    private final NagaSpace space;
+    private int leftFold, rightFold, previousLeft, previousRight;
+
     public float oldHover, oldFlap, oldBank;
     @SideOnly(Side.CLIENT)
     public Vec3 mouth;
@@ -81,6 +84,7 @@ public final class EntityNaga extends EntityCreature implements IMob {
     public EntityNaga(World world) {
         super(world);
         setSize(3, 1);
+        space = world != null && world.isRemote ? null : new NagaSpace();
         experienceValue = 10;
         ignoreFrustumCheck = true;
     }
@@ -133,7 +137,14 @@ public final class EntityNaga extends EntityCreature implements IMob {
     }
 
     void pose(Action action, int tick, Flight flight) {
-        dataWatcher.updateObject(POSE, action.ordinal() | flight.ordinal() << 4 | tick << 8 | hover << 16 | flap << 20);
+        dataWatcher.updateObject(
+            POSE,
+            action.ordinal() | flight.ordinal() << 4
+                | tick << 8
+                | hover << 16
+                | flap << 20
+                | leftFold << 24
+                | rightFold << 28);
     }
 
     void start(Action action) {
@@ -206,7 +217,8 @@ public final class EntityNaga extends EntityCreature implements IMob {
         Flight mode = flight();
         if (mode != Flight.FALLING) fallDistance = 0;
         if (mode == Flight.GLIDING) glide();
-        moveEntity(motionX, motionY, motionZ);
+        if (mode == Flight.GLIDING || mode == Flight.HOVERING) NagaSpace.move(this);
+        else moveEntity(motionX, motionY, motionZ);
         if (mode == Flight.GLIDING) return;
         double drag = onGround ? 0.546 : 0.91;
         motionX *= drag;
@@ -232,6 +244,11 @@ public final class EntityNaga extends EntityCreature implements IMob {
         return s * s;
     }
 
+    public float terrainFold(boolean right, float partial) {
+        float from = ease(right ? previousRight : previousLeft);
+        return from + partial * (ease(right ? rightFold : leftFold) - from);
+    }
+
     public float hover() {
         return ease(hover);
     }
@@ -249,13 +266,19 @@ public final class EntityNaga extends EntityCreature implements IMob {
         oldHover = hover();
         oldFlap = flap();
         oldBank = bank();
+        previousLeft = leftFold;
+        previousRight = rightFold;
         super.onUpdate();
         if (worldObj.isRemote) {
             renderYawOffset = rotationYawHead = rotationYaw;
             int pose = dataWatcher.getWatchableObjectInt(POSE);
             hover = pose >> 16 & 15;
             flap = pose >> 20 & 15;
+            leftFold = pose >>> 24 & 15;
+            rightFold = pose >>> 28 & 15;
             if (ticksExisted == 1) {
+                previousLeft = leftFold;
+                previousRight = rightFold;
                 oldHover = hover();
                 oldFlap = flap();
             }
@@ -265,6 +288,9 @@ public final class EntityNaga extends EntityCreature implements IMob {
             setDead();
             return;
         }
+        int blocked = space.check(this);
+        leftFold = MathHelper.clamp_int(leftFold + ((blocked & 1) != 0 ? 3 : -1), 0, 10);
+        rightFold = MathHelper.clamp_int(rightFold + ((blocked & 2) != 0 ? 3 : -1), 0, 10);
         boolean fold = flight() == Flight.FALLEN || flight() == Flight.FALLING
             || action() == Action.HURT_TO_FALL
             || action() == Action.GET_UP && frame() < 26

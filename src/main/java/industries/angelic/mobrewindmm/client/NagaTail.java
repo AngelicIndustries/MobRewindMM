@@ -2,6 +2,7 @@ package industries.angelic.mobrewindmm.client;
 
 import net.minecraft.util.Vec3;
 
+import industries.angelic.behavioral.entity.body.Tail;
 import industries.angelic.mobrewindmm.client.ModelRig.Bone;
 import industries.angelic.mobrewindmm.common.entity.EntityNaga;
 
@@ -11,6 +12,8 @@ final class NagaTail {
     private static final int STEPS = 30;
     private static final double ORIGIN = 1.5078125;
     private final Joint[] joints = new Joint[6];
+    private final double[][] desired = new double[joints.length][3];
+    private Tail clearance;
     private int lastTick = -1;
     private boolean raised;
 
@@ -114,7 +117,33 @@ final class NagaTail {
         for (int step = 0; step < STEPS; step++) {
             for (int i = 1; i < joints.length; i++) joints[i].bend(joints[i - 1], floor);
         }
-        for (Joint joint : joints) {
+        if (reset) {
+            double[] lengths = new double[joints.length - 1], radii = new double[lengths.length];
+            for (int i = 0; i < lengths.length; i++) {
+                lengths[i] = joints[i + 1].length;
+                var box = bones[i].cubeList.get(0);
+                radii[i] = Math.min(box.posX2 - box.posX1, box.posY2 - box.posY1) / 32;
+            }
+            // Keep the spring solver's directions wherever the full chain fits.
+            clearance = new Tail(0, 0, lengths, radii, 65).straightens(1);
+        }
+        for (int i = 0; i < joints.length; i++) {
+            desired[i][0] = joints[i].x;
+            desired[i][1] = joints[i].y;
+            desired[i][2] = joints[i].z;
+        }
+        clearance.update(mob, desired);
+        for (int i = 0; i < joints.length; i++) {
+            Joint joint = joints[i];
+            if (Math.abs(clearance.x(i) - joint.x) + Math.abs(clearance.y(i) - joint.y)
+                + Math.abs(clearance.z(i) - joint.z) > 1e-5) {
+                // Do not extrapolate a collision correction into another wall or through the floor.
+                joint.x = clearance.x(i);
+                joint.y = clearance.y(i);
+                joint.z = clearance.z(i);
+                joint.vx = joint.vy = joint.vz = joint.ax = joint.ay = joint.az = 0;
+                continue;
+            }
             joint.ax = joint.x - joint.ax;
             joint.ay = joint.y - joint.ay;
             joint.az = joint.z - joint.az;
