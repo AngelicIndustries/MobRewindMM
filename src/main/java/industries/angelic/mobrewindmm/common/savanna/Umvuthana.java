@@ -105,6 +105,8 @@ public class Umvuthana extends EntityCreature implements GeoEntity, IMob {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     public final DeathDrop maskDrop = new DeathDrop();
     UUID owner, leader;
+    /** The leader as last found. */
+    private Umvuthana led;
     EntityPlayer customer;
     ItemStack stored;
     boolean consumed, initialized, ranged;
@@ -355,10 +357,14 @@ public class Umvuthana extends EntityCreature implements GeoEntity, IMob {
     }
 
     Umvuthana getLeader() {
-        if (leader != null)
-            for (Umvuthana u : worldObj.getEntitiesWithinAABB(Umvuthana.class, boundingBox.expand(48, 32, 48)))
-                if (leader.equals(u.getUniqueID()) && u.isEntityAlive()) return u;
-        return null;
+        if (leader == null) return null;
+        if (led != null && leader.equals(led.getUniqueID())
+            && led.isEntityAlive()
+            && worldObj.getEntityByID(led.getEntityId()) == led
+            && led.boundingBox.intersectsWith(boundingBox.expand(48, 32, 48))) return led;
+        for (Umvuthana u : worldObj.getEntitiesWithinAABB(Umvuthana.class, boundingBox.expand(48, 32, 48)))
+            if (leader.equals(u.getUniqueID()) && u.isEntityAlive()) return led = u;
+        return led = null;
     }
 
     @Override
@@ -470,7 +476,11 @@ public class Umvuthana extends EntityCreature implements GeoEntity, IMob {
             if (!worldObj.isRemote && maskDrop.ready()) MaskLanding.release(this, maskDrop);
             deathTime = 19;
             super.onDeathUpdate();
-        } else deathTime = 1;
+        } else {
+            deathTime = 1;
+            // The animation outlasts the time a player's hit counts for, and with it the experience.
+            if (recentlyHit > 0) recentlyHit++;
+        }
     }
 
     @Override

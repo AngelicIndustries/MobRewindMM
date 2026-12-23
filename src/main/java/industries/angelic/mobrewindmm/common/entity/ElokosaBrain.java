@@ -90,7 +90,8 @@ public final class ElokosaBrain extends Task<EntityElokosa> {
         if (++e.stalk >= 300) e.stalking = true;
         e.stalk = Math.min(700, e.stalk);
         if (!e.night()) {
-            if (e.ticksExisted % 4 == 1 || !eligible(e, threat)) {
+            if (!eligible(e, threat)) threat = null;
+            if ((e.ticksExisted + e.getEntityId()) % 4 == 1) {
                 threat = null;
                 double nearest = 19 * 19;
                 for (EntityLivingBase other : e.worldObj
@@ -173,8 +174,10 @@ public final class ElokosaBrain extends Task<EntityElokosa> {
         if ((e.onGround || e.isOnLadder()) && leapDelay == 0
             && (dist > 5 || e.isOnLadder())
             && dist < 18
-            && e.canEntityBeSeen(t)
-            && aim(e, t.posX, t.posY, t.posZ, true)) return Move.face(bearing);
+            && e.canEntityBeSeen(t)) {
+            if (aim(e, t.posX, t.posY, t.posZ, true)) return Move.face(bearing);
+            leapDelay = 5;
+        }
         if (e.isOnLadder()) {
             e.cling(ForgeDirection.DOWN);
             return stop(e);

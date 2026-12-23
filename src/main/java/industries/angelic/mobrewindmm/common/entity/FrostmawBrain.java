@@ -210,6 +210,7 @@ public final class FrostmawBrain extends Task<EntityFrostmaw> {
             double force = roar ? 1 / Math.max(1, offset * offset) : 0.1;
             if (!roar && (victim.motionX * dx + victim.motionZ * dz) / d >= force) continue;
             victim.addVelocity(force * dx / d, 0, force * dz / d);
+            victim.velocityChanged = true;
         }
     }
 
