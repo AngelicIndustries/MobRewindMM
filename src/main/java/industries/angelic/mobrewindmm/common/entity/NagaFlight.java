@@ -28,6 +28,7 @@ public final class NagaFlight extends Task<EntityNaga> {
                 FlightMotor.Profile.thrust(1)
                     .withTurnRate(100)))
         .headAlongBody()
+        // Its brain carries its speed from tick to tick: thinking less often, it would sink.
         .fullDetail()
         .build();
     private Vec3 destination;
@@ -155,10 +156,10 @@ public final class NagaFlight extends Task<EntityNaga> {
             mob.start(Action.SWOOP);
         else if (mob.spitDelay == 0 && mob.getRNG()
             .nextInt(80) == 0) mob.start(Action.SPIT);
-        else for (Entity incoming : mob.worldObj
-            .getEntitiesWithinAABB(Entity.class, mob.boundingBox.expand(30, 30, 30))) {
-                if (!(incoming instanceof IProjectile) || incoming.ticksExisted <= 1
-                    || incoming.getDistanceSqToEntity(mob) > 900) continue;
+        else for (Object projectile : mob.worldObj
+            .getEntitiesWithinAABB(IProjectile.class, mob.boundingBox.expand(30, 30, 30))) {
+                Entity incoming = (Entity) projectile;
+                if (incoming.ticksExisted <= 1 || incoming.getDistanceSqToEntity(mob) > 900) continue;
                 Vec3 v = Vec3.createVectorHelper(incoming.motionX, incoming.motionY, incoming.motionZ);
                 Vec3 d = Vec3
                     .createVectorHelper(mob.posX - incoming.posX, mob.posY - incoming.posY, mob.posZ - incoming.posZ);

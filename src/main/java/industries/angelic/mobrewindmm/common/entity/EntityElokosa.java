@@ -72,6 +72,7 @@ public class EntityElokosa extends EntityCreature implements IMob, GeoEntity {
     private boolean running;
     private UUID leaderId;
     private EntityElokosaHowler leader;
+    private int nextSearch;
     boolean initialized, preventTransform, stalking = true;
     int stalk = 700, watch = 16, attackDelay, dodgeDelay, sitDelay = 100;
     int changeDelay = -1;
@@ -215,7 +216,9 @@ public class EntityElokosa extends EntityCreature implements IMob, GeoEntity {
             else if (leader.isDead) setDead();
             leader = null;
         }
-        if (leader == null && leaderId != null && ticksExisted % 10 == 1) {
+        // Not ticksExisted % 10: a brain that thinks every other tick could miss it each time.
+        if (leader == null && leaderId != null && ticksExisted >= nextSearch) {
+            nextSearch = ticksExisted + 10;
             for (EntityElokosaHowler h : worldObj
                 .getEntitiesWithinAABB(EntityElokosaHowler.class, boundingBox.expand(32, 32, 32))) {
                 if (leaderId.equals(h.getUniqueID()) && h.isEntityAlive()
@@ -240,6 +243,13 @@ public class EntityElokosa extends EntityCreature implements IMob, GeoEntity {
             releasePack(true);
         }
         super.setDead();
+    }
+
+    @Override
+    public void travelToDimension(int dimension) {
+        // Leaving the world removes this body, which isn't a despawn: the pack stays behind and lives on.
+        if (howler() && !worldObj.isRemote && !isDead) releasePack(false);
+        super.travelToDimension(dimension);
     }
 
     private void releasePack(boolean despawning) {

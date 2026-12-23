@@ -12,6 +12,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
+import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraftforge.common.MinecraftForge;
@@ -30,6 +31,9 @@ import industries.angelic.behavioral.gametest.GameTest;
 import industries.angelic.behavioral.gametest.GameTests;
 import industries.angelic.behavioral.gametest.TestContext;
 import industries.angelic.depensurer.api.DepEnsurerAPI;
+import industries.angelic.mobrewindmm.common.entity.EntityElokosa;
+import industries.angelic.mobrewindmm.common.entity.EntityElokosaHowler;
+import industries.angelic.mobrewindmm.common.savanna.Umvuthana;
 import industries.angelic.mobrewindmm.config.MMConfig;
 
 @Mod(
@@ -146,5 +150,41 @@ public final class MMGameTests {
         }
         t.sequence()
             .succeed();
+    }
+
+    @GameTest(description = "A pack leader that goes through a portal leaves its pack behind alive")
+    public static void packOutlivesPortal(TestContext t) {
+        Umvuthana raptor = t.spawn(Umvuthana.Raptor::new, -5, 0);
+        EntityElokosaHowler howler = t.spawn(EntityElokosaHowler::new, 5, 0);
+        // Without a player nearby the leaderless would despawn.
+        t.player("Watcher", 0, 3)
+            .undying();
+        int[] count = new int[2];
+        t.sequence()
+            .waitTicks(12)
+            .then(() -> {
+                count[0] = pack(t, Umvuthana.Hunter.class);
+                count[1] = pack(t, EntityElokosa.class) - 1;
+                t.check(count[0] >= 4 && count[1] >= 3, "packs of " + count[0] + " and " + count[1]);
+                raptor.travelToDimension(1);
+                howler.travelToDimension(1);
+                t.check(raptor.isDead && howler.isDead, "a leader stayed");
+            })
+            .waitTicks(15)
+            .then(() -> {
+                int hunters = pack(t, Umvuthana.Hunter.class), elokosa = pack(t, EntityElokosa.class);
+                t.check(
+                    hunters == count[0] && elokosa == count[1],
+                    "left " + hunters + " of " + count[0] + " and " + elokosa + " of " + count[1]);
+            })
+            .succeed();
+    }
+
+    private static int pack(TestContext t, Class<? extends Entity> type) {
+        return t.world()
+            .getEntitiesWithinAABB(
+                type,
+                AxisAlignedBB.getBoundingBox(t.x(-24), t.y(-4), t.z(-24), t.x(24), t.y(12), t.z(24)))
+            .size();
     }
 }

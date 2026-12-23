@@ -21,7 +21,6 @@ public final class GrottolBrain extends Task<EntityGrottol> {
     public static final Behavior<EntityGrottol> BEHAVIOR = Behavior
         .builder(Nodes.<EntityGrottol>action("escape", GrottolBrain::new))
         .walk(WalkProfile.NATURAL.withTurnRate(45))
-        .fullDetail()
         .build();
 
     private static final Ground GROUND = Ground.walker()

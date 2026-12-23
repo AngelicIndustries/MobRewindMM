@@ -29,7 +29,6 @@ public final class ElokosaBrain extends Task<EntityElokosa> {
     public static final Behavior<EntityElokosa> BEHAVIOR = Behavior
         .builder(Nodes.<EntityElokosa>action("pack", ElokosaBrain::new))
         .walk(WalkProfile.NATURAL.withTurnRate(25))
-        .fullDetail()
         .build();
     private int leapDelay, attacks, wanderTicks;
     private float wanderYaw;
@@ -64,7 +63,7 @@ public final class ElokosaBrain extends Task<EntityElokosa> {
                 e.changeDelay = -1;
             }
         } else e.changeDelay = -1;
-        Move move = e.action() != IDLE ? act(e, target) : decide(e, target, leader);
+        Move move = e.action() != IDLE ? act(e, target) : decide(e, target, leader, agent.currentTick());
         request(agent, Walker.MOVE, e.onWall() ? Move.face(e.wallYaw()) : move);
         return Status.RUNNING;
     }
@@ -84,14 +83,14 @@ public final class ElokosaBrain extends Task<EntityElokosa> {
         return e.leaderId() == null ? e.worldObj.getClosestVulnerablePlayerToEntity(e, 32) : null;
     }
 
-    private Move decide(EntityElokosa e, EntityLivingBase target, EntityElokosaHowler leader) {
+    private Move decide(EntityElokosa e, EntityLivingBase target, EntityElokosaHowler leader, long thought) {
         if (target != null) return hunt(e, target);
         e.watch = 16;
         if (++e.stalk >= 300) e.stalking = true;
         e.stalk = Math.min(700, e.stalk);
         if (!e.night()) {
             if (!eligible(e, threat)) threat = null;
-            if ((e.ticksExisted + e.getEntityId()) % 4 == 1) {
+            if ((thought + e.getEntityId()) % 4 == 1) {
                 threat = null;
                 double nearest = 19 * 19;
                 for (EntityLivingBase other : e.worldObj

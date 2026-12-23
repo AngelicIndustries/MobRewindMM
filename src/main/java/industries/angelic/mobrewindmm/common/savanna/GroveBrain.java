@@ -22,11 +22,10 @@ import industries.angelic.mobrewindmm.common.savanna.Umvuthana.Act;
 
 final class GroveBrain extends Task<Umvuthana> {
 
-    static Behavior<Umvuthana> behavior() {
-        return Behavior.builder(Nodes.<Umvuthana>action("grove", GroveBrain::new))
-            .walk(WalkProfile.NATURAL.withTurnRate(30))
-            .fullDetail()
-            .build();
+    static Behavior<Umvuthana> behavior(boolean fullDetail) {
+        Behavior.Builder<Umvuthana> builder = Behavior.builder(Nodes.<Umvuthana>action("grove", GroveBrain::new))
+            .walk(WalkProfile.NATURAL.withTurnRate(30));
+        return (fullDetail ? builder.fullDetail() : builder).build();
     }
 
     private int approach, wander;
@@ -54,7 +53,7 @@ final class GroveBrain extends Task<Umvuthana> {
             && u.getDistanceSqToEntity(t) < 1600;
     }
 
-    private EntityLivingBase acquire(Umvuthana u, EntityPlayer owner) {
+    private EntityLivingBase acquire(Umvuthana u, EntityPlayer owner, long thought) {
         if (u.crane()) return null;
         if (u.attacker != null) {
             EntityPlayer p = u.worldObj.func_152378_a(u.attacker);
@@ -68,7 +67,7 @@ final class GroveBrain extends Task<Umvuthana> {
             if (valid(u, owner.getAITarget())) return owner.getAITarget();
             return valid(u, owner.getLastAttacker()) ? owner.getLastAttacker() : null;
         }
-        if (leader != null || u.ticksExisted % 5 != 1) return null;
+        if (leader != null || thought % 5 != 1) return null;
         EntityLivingBase best = null;
         double distance = u.boss() ? 32 * 32 : 16 * 16;
         for (EntityPlayer p : u.worldObj.getEntitiesWithinAABB(EntityPlayer.class, u.boundingBox.expand(32, 16, 32))) {
@@ -102,7 +101,7 @@ final class GroveBrain extends Task<Umvuthana> {
             if (leader.getHealth() <= 0) u.leader = null;
             leader = null;
         }
-        if (u.leader != null && leader == null && u.ticksExisted % 10 == 1) leader = u.getLeader();
+        if (u.leader != null && leader == null && agent.currentTick() % 10 == 1) leader = u.getLeader();
         EntityPlayer owner = u.owner == null ? null : u.worldObj.func_152378_a(u.owner);
         if (u.pet() && u.owner != null
             && u.ticksExisted > 30
@@ -120,7 +119,7 @@ final class GroveBrain extends Task<Umvuthana> {
             }
             u.customer = null;
         }
-        EntityLivingBase t = acquire(u, owner);
+        EntityLivingBase t = acquire(u, owner, agent.currentTick());
         if (t != u.getAttackTarget()) {
             u.setAttackTarget(t);
             approach = 0;

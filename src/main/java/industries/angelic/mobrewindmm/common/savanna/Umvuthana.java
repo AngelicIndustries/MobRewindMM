@@ -439,18 +439,30 @@ public class Umvuthana extends EntityCreature implements GeoEntity, IMob {
         return hit;
     }
 
+    private void releasePack(boolean despawning) {
+        for (Hunter h : worldObj.getEntitiesWithinAABB(Hunter.class, boundingBox.expand(64, 64, 64)))
+            if (getUniqueID().equals(h.leader)) {
+                h.leader = null;
+                if (despawning) h.setDead();
+            }
+    }
+
+    @Override
+    public void travelToDimension(int dimension) {
+        if (worldObj.isRemote || isDead) return;
+        // Leaving the world removes this body, which is neither a despawn nor a recall.
+        if (this instanceof Raptor) releasePack(false);
+        super.travelToDimension(dimension);
+        if (owner != null) Masks.Roster.get(worldObj)
+            .add(this);
+    }
+
     @Override
     public void setDead() {
         if (!isDead && !worldObj.isRemote) {
             if (owner != null) Masks.Roster.get(worldObj)
                 .retire(this);
-            if (this instanceof Raptor && initialized) {
-                for (Hunter h : worldObj.getEntitiesWithinAABB(Hunter.class, boundingBox.expand(64, 64, 64)))
-                    if (getUniqueID().equals(h.leader)) {
-                        h.leader = null;
-                        if (getHealth() > 0) h.setDead();
-                    }
-            }
+            if (this instanceof Raptor && initialized) releasePack(getHealth() > 0);
         }
         super.setDead();
     }

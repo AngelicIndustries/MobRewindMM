@@ -55,7 +55,10 @@ public final class Savanna {
     private static <T extends Umvuthana> void species(String name, int id, Class<T> type, Function<World, T> spawn,
         int shell, int spots) {
         EntityRegistry.registerModEntity(type, name, id, MobRewindMM.instance, 128, 1, true);
-        Replacements.own("mobrewindmm." + name, type, GroveBrain.behavior());
+        // The chief, the cranes that heal it, and followers, which must finish a recall after their owner has left.
+        boolean fullDetail = type != Umvuthana.class && type != Umvuthana.Raptor.class
+            && type != Umvuthana.Hunter.class;
+        Replacements.own("mobrewindmm." + name, type, GroveBrain.behavior(fullDetail));
         if (spawn != null) new MMSpawnEgg(name, shell, spots, spawn).register();
     }
 
