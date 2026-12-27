@@ -10,7 +10,7 @@ Use Forge 10.13.4.1614, mod ID `mobrewindmm`, package `industries.angelic.mobrew
 | Dependency | Use |
 | --- | --- |
 | [Mob Rewind](https://github.com/AngelicIndustries/MobRewind) | Optional. MM uses its Poison Resistance for [Naga fang brewing](Naga.md) when available. MM registers its own spawn eggs in either setup. |
-| [Behavioral](https://github.com/AngelicIndustries/Behavioral) | Use `53108de-snapshot` or a compatible newer build. |
+| [Behavioral](https://github.com/AngelicIndustries/Behavioral) | Use `2d9dc85-snapshot` or a compatible newer build. |
 | [Dep Ensurer](https://github.com/AngelicIndustries/DepEnsurer) | Require 0.0.1 for the early scan, declaration and resource pack. Keep the modern jar off the compile and runtime classpaths. |
 | Salamander and GTNHLib | Start with `c897c64-snapshot` and 0.12.21 respectively for animated geometry and synced config. |
 | AngelLib and UniMixins | Install AngelLib 1.0.4 or newer and UniMixins on both sides. |
@@ -133,6 +133,36 @@ reach Forge. The scanner test alone does not verify launch.
 6. Follow Mob Rewind's `docs/ENTITY_ANIMATION_CONTRACT.md`. MM opts its entity package into
    Behavioral's movement-driven gait during preInit.
    Test server damage and client status 2, then inspect gait and final pivots for 300 ticks after the hit.
+
+## Spawn biome lists
+
+Edit `spawning` in `config/mobrewindmm/mobrewindmm.cfg` and restart. Custom lists require
+Behavioral with `SpawnBiomes`. Enter one biome name per line, ignoring case. Keep `@default`
+to include the original habitat. Remove it to allow only the biomes you name. An empty list
+allows no biomes.
+
+This example adds Plains for Lanterns and restricts Frostmaw sites to Ice Mountains.
+
+```text
+spawning {
+    S:lanternBiomes <
+        @default
+        Plains
+     >
+    S:frostmawBiomes <
+        Ice Mountains
+     >
+}
+```
+
+The other lists are `grottolBiomes`, `nagaBiomes`, `elokosaBiomes`, `patrolBiomes` and
+`groveBiomes`. The default grove habitat includes `savanna.extraGroveBiomes`. Groves and
+Frostmaws generate in new chunks. Light, terrain, spacing, dimension and enable settings
+still apply. Patrols and groves have independent lists.
+
+With JAS or another spawner, set `mobs.recheckSpawnBiomes=false` to let the spawner choose
+the biome at spawn time. That setting leaves spawn list registration and both world generators
+alone.
 
 ## World generation
 

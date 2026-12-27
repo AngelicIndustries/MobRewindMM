@@ -60,11 +60,11 @@ public final class IceCrystal extends Item {
 
     @Override
     public void onUsingTick(ItemStack stack, EntityPlayer player, int remaining) {
-        if (player.worldObj.isRemote) return;
         if (!ready(stack) || FrostEvents.frozen(player)) {
             player.stopUsingItem();
             return;
         }
+        if (player.worldObj.isRemote) return;
         stack.damageItem(5, player);
         if (stack.stackSize <= 0) player.stopUsingItem();
     }

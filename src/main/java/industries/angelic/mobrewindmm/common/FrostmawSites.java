@@ -86,7 +86,8 @@ public final class FrostmawSites implements IWorldGenerator {
         return false;
     }
 
-    private static boolean snow(BiomeGenBase biome) {
+    static boolean snow(BiomeGenBase biome) {
+        if (biome == null) return false;
         if (!BiomeDictionary.isBiomeOfType(biome, Type.SNOWY)) return false;
         for (Type type : new Type[] { Type.OCEAN, Type.RIVER, Type.BEACH, Type.FOREST, Type.CONIFEROUS })
             if (BiomeDictionary.isBiomeOfType(biome, type)) return false;
@@ -132,7 +133,7 @@ public final class FrostmawSites implements IWorldGenerator {
         double x = cx * 16 + 16 + (turn == 0 ? u : turn == 1 ? -v : turn == 2 ? -u : v);
         double z = cz * 16 + 16 + (turn == 0 ? v : turn == 1 ? u : turn == 2 ? -v : -u);
         int bx = (int) Math.floor(x), bz = (int) Math.floor(z);
-        if (!snow(world.getBiomeGenForCoords(bx, bz))) return;
+        if (!Habitats.FROSTMAW.test(world.getBiomeGenForCoords(bx, bz))) return;
         int y = world.getPrecipitationHeight(bx, bz);
         if (world.getBlock(bx, y - 1, bz) == Blocks.snow_layer) y--;
         if (y < 1 || !world.getBlock(bx, y - 1, bz)

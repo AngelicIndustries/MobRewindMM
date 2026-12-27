@@ -18,6 +18,7 @@ import com.gtnewhorizons.angelica.dynamiclights.config.EntityLightConfig;
 import cpw.mods.fml.common.Optional;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import industries.angelic.mobrewindmm.common.Habitats;
 import industries.angelic.mobrewindmm.common.SpawnTerrain;
 import industries.angelic.mobrewindmm.common.item.MMItems;
 import industries.angelic.mobrewindmm.config.LanternConfig;
@@ -116,7 +117,7 @@ public final class EntityLantern extends EntityAmbientCreature {
         int y = MathHelper.floor_double(boundingBox.minY);
         int x = MathHelper.floor_double(posX);
         int z = MathHelper.floor_double(posZ);
-        if (MobConfig.recheckSpawnBiomes && !habitat(worldObj.getBiomeGenForCoords(x, z))) return false;
+        if (MobConfig.recheckSpawnBiomes && !Habitats.LANTERN.test(worldObj.getBiomeGenForCoords(x, z))) return false;
         Block below = worldObj.getBlock(x, y - 1, z);
         if (below != Blocks.grass && !below.isLeaves(worldObj, x, y - 1, z) && !below.isWood(worldObj, x, y - 1, z))
             return false;

@@ -27,6 +27,7 @@ import cpw.mods.fml.common.eventhandler.Event.Result;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import industries.angelic.mobrewindmm.client.NagaEffects;
+import industries.angelic.mobrewindmm.common.Habitats;
 import industries.angelic.mobrewindmm.common.MMAchievements;
 import industries.angelic.mobrewindmm.common.item.MMItems;
 import industries.angelic.mobrewindmm.config.MobConfig;
@@ -409,7 +410,7 @@ public final class EntityNaga extends EntityCreature implements IMob {
         if (NagaConfig.spawnWeight <= 0 || worldObj.provider.dimensionId != 0
             || worldObj.difficultySetting == EnumDifficulty.PEACEFUL
             || y + 6 > worldObj.getHeight()
-            || (MobConfig.recheckSpawnBiomes && !habitat(worldObj.getBiomeGenForCoords(x, z)))
+            || (MobConfig.recheckSpawnBiomes && !Habitats.NAGA.test(worldObj.getBiomeGenForCoords(x, z)))
             || !worldObj.canBlockSeeTheSky(x, y, z)
             || worldObj.getSavedLightValue(EnumSkyBlock.Block, x, y, z) > 0
             || worldObj.getBlockLightValue(x, y, z) > rand.nextInt(8)

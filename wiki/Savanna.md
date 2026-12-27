@@ -53,7 +53,13 @@ legacy blessing. While the legacy blessing is active its handler keeps the contr
 | Sneak and use | Solar Beam | Follow the player's aim up to 20 blocks. Solid blocks stop the beam. | 95 ticks | 5 minutes |
 | Sneak and press both | Supernova | Pull enemies inward and release an expanding blast. Press the buttons within two ticks of each other. | 100 ticks | 60 minutes |
 
+MM's Solar Beam counts as fire damage against Thaumic Concilium's Quicksilver Elementals.
+To disable this interaction, set `B:solarBeamQuicksilver=false` under `compatibility` in
+`config/mobrewindmm/mobrewindmm.cfg`. This setting leaves the legacy mod's beam alone.
+
 ## The fight and the Sol Visage
+
+Umvuthi's battle theme starts when he has a target. Trading leaves the music alone.
 
 Umvuthi has 150 health and stays on his throne. Watch the ground for Sunstrike, expect Solar Flare
 at close range and watch for guards. After 45 accumulated damage he can call Cranes. Break their

@@ -20,6 +20,7 @@ import industries.angelic.behavioral.host.Replacements;
 import industries.angelic.mobrewindmm.common.ClawedLog;
 import industries.angelic.mobrewindmm.common.DisabledMobs;
 import industries.angelic.mobrewindmm.common.FrostmawSites;
+import industries.angelic.mobrewindmm.common.Habitats;
 import industries.angelic.mobrewindmm.common.MMAchievements;
 import industries.angelic.mobrewindmm.common.PawUse;
 import industries.angelic.mobrewindmm.common.entity.ElokosaBrain;
@@ -44,6 +45,7 @@ import industries.angelic.mobrewindmm.common.item.PoisonResistance;
 import industries.angelic.mobrewindmm.common.savanna.Savanna;
 import industries.angelic.mobrewindmm.common.savanna.Umvuthana;
 import industries.angelic.mobrewindmm.common.wrought.Wrought;
+import industries.angelic.mobrewindmm.config.CompatibilityConfig;
 import industries.angelic.mobrewindmm.config.ElokosaConfig;
 import industries.angelic.mobrewindmm.config.FrostmawConfig;
 import industries.angelic.mobrewindmm.config.GrottolConfig;
@@ -51,6 +53,7 @@ import industries.angelic.mobrewindmm.config.LanternConfig;
 import industries.angelic.mobrewindmm.config.MMConfig;
 import industries.angelic.mobrewindmm.config.MobConfig;
 import industries.angelic.mobrewindmm.config.NagaConfig;
+import industries.angelic.mobrewindmm.config.SpawningConfig;
 import industries.angelic.mobrewindmm.config.WroughtConfig;
 
 public class CommonProxy {
@@ -65,6 +68,8 @@ public class CommonProxy {
             ConfigurationManager.registerConfig(NagaConfig.class);
             ConfigurationManager.registerConfig(FrostmawConfig.class);
             ConfigurationManager.registerConfig(ElokosaConfig.class);
+            ConfigurationManager.registerConfig(CompatibilityConfig.class);
+            ConfigurationManager.registerConfig(SpawningConfig.class);
         } catch (ConfigException e) {
             throw new IllegalStateException("Cannot load Mob Rewind: MM configuration", e);
         }
@@ -117,13 +122,13 @@ public class CommonProxy {
         MMItems.recipes();
         Savanna.postInit();
         for (BiomeGenBase biome : BiomeGenBase.getBiomeGenArray()) {
-            if (ElokosaConfig.spawnWeight > 0 && EntityElokosa.habitat(biome)) EntityRegistry
+            if (ElokosaConfig.spawnWeight > 0 && Habitats.ELOKOSA.test(biome)) EntityRegistry
                 .addSpawn(EntityElokosaHowler.class, ElokosaConfig.spawnWeight, 1, 1, EnumCreatureType.monster, biome);
-            if (NagaConfig.spawnWeight > 0 && EntityNaga.habitat(biome)) EntityRegistry
+            if (NagaConfig.spawnWeight > 0 && Habitats.NAGA.test(biome)) EntityRegistry
                 .addSpawn(EntityNaga.class, NagaConfig.spawnWeight, 1, 2, EnumCreatureType.monster, biome);
-            if (LanternConfig.spawnWeight > 0 && EntityLantern.habitat(biome)) EntityRegistry
+            if (LanternConfig.spawnWeight > 0 && Habitats.LANTERN.test(biome)) EntityRegistry
                 .addSpawn(EntityLantern.class, LanternConfig.spawnWeight, 2, 4, EnumCreatureType.ambient, biome);
-            if (GrottolConfig.spawnWeight > 0 && EntityGrottol.habitat(biome)) EntityRegistry
+            if (GrottolConfig.spawnWeight > 0 && Habitats.GROTTOL.test(biome)) EntityRegistry
                 .addSpawn(EntityGrottol.class, GrottolConfig.spawnWeight, 1, 1, EnumCreatureType.monster, biome);
         }
         DisabledMobs.install();

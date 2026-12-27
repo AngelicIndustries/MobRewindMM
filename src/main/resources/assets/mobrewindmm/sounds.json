@@ -67,6 +67,7 @@
   "frostmaw.living": {"category": "hostile", "sounds": ["mobrewindmm:entity/frostmaw/living1", "mobrewindmm:entity/frostmaw/living2"]},
   "frostmaw.breath": {"category": "hostile", "sounds": ["mobrewindmm:entity/frostmaw/breath", "mobrewindmm:entity/frostmaw/breath2"]},
   "frostmaw.theme": {"category": "music", "sounds": [{"name": "mobrewindmm:music/frostmaw", "stream": true, "volume": 0.5}]},
+  "umvuthi.theme": {"category": "music", "sounds": [{"name": "mobrewindmm:music/umvuthi", "stream": true, "volume": 0.5}]},
   "records.petiole": {"category": "record", "sounds": [{"name": "mobrewindmm:music/petiole", "stream": true}]},
   "elokosa.day_idle": {"category": "hostile", "sounds": ["mobrewindmm:entity/elokosa/elokosa_day_idle1", "mobrewindmm:entity/elokosa/elokosa_day_idle2", "mobrewindmm:entity/elokosa/elokosa_day_idle3", "mobrewindmm:entity/elokosa/elokosa_day_idle4", "mobrewindmm:entity/elokosa/elokosa_day_idle5"]},
   "elokosa.day_hurt": {"category": "hostile", "sounds": ["mobrewindmm:entity/elokosa/elokosa_day_hurt1", "mobrewindmm:entity/elokosa/elokosa_day_hurt2"]},

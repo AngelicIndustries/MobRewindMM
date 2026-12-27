@@ -15,14 +15,17 @@ content to Forge 1.7.10. [Mob Rewind](https://github.com/AngelicIndustries/MobRe
 
 ## Pack spawners
 
+Use the [spawning category](Integration.md#spawn-biome-lists) to add biomes or set a strict
+whitelist for each mob, patrol or generated site. No external spawner is required.
+
 By default MM checks each spawn against the biome in its column. When a pack spawner such
 as Just Another Spawner selects biomes, set `mobs.recheckSpawnBiomes=false` in
 `config/mobrewindmm/mobrewindmm.cfg`. This skips the second biome check for Lanterns, Grottols,
 Nagas, Howlers and Raptor patrols. Spawn lists, weights, terrain, light and other checks still apply.
 Keep the weights positive and enable patrols if the pack uses them.
 
-World generation has its own biome checks. Add biome names missing the SAVANNA tag to
-`savanna.extraGroveBiomes` to allow groves there.
+World generation has its own biome checks. The default grove habitat includes biomes
+listed in `savanna.extraGroveBiomes`.
 
 The old `grottol.maximumY`, `naga.minimumY` and `lantern.minimumY` settings are unused.
 See [Grottol](Grottol.md) for depth and [Naga](Naga.md) for cliff height. Lanterns, Howlers

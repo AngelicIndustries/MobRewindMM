@@ -53,6 +53,7 @@ public final class Umvuthi extends Umvuthana implements IBossDisplayData {
 
     @Override
     public boolean attackEntityFrom(DamageSource src, float damage) {
+        if (src.getEntity() == this) return false;
         if (Blessing.shielded(this) && src != DamageSource.outOfWorld) {
             if (src.getEntity() != null) playSound("random.anvil_land", .4F, 2);
             return false;

@@ -26,6 +26,7 @@ import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.util.GeckoLibUtil;
 
+import industries.angelic.mobrewindmm.common.Habitats;
 import industries.angelic.mobrewindmm.common.MMAchievements;
 import industries.angelic.mobrewindmm.common.SpawnTerrain;
 import industries.angelic.mobrewindmm.common.item.MoonPaw;
@@ -167,7 +168,7 @@ public class EntityElokosa extends EntityCreature implements IMob, GeoEntity {
         int x = MathHelper.floor_double(posX), y = MathHelper.floor_double(boundingBox.minY),
             z = MathHelper.floor_double(posZ);
         if (!day(worldObj) || worldObj.difficultySetting == EnumDifficulty.PEACEFUL
-            || (MobConfig.recheckSpawnBiomes && !habitat(worldObj.getBiomeGenForCoords(x, z)))
+            || (MobConfig.recheckSpawnBiomes && !Habitats.ELOKOSA.test(worldObj.getBiomeGenForCoords(x, z)))
             || worldObj.villageCollectionObj.findNearestVillage(x, y, z, 0) != null
             || !super.getCanSpawnHere()) return false;
         Block floor = worldObj.getBlock(x, y - 1, z);

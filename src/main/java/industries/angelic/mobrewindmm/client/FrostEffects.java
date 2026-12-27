@@ -27,6 +27,7 @@ import cpw.mods.fml.relauncher.ReflectionHelper;
 import industries.angelic.mobrewindmm.MobRewindMM;
 import industries.angelic.mobrewindmm.common.entity.EntityFrostmaw;
 import industries.angelic.mobrewindmm.common.entity.FrostEvents;
+import industries.angelic.mobrewindmm.common.savanna.Umvuthi;
 import industries.angelic.mobrewindmm.config.FrostmawConfig;
 import industries.angelic.mobrewindmm.config.WroughtConfig;
 
@@ -39,7 +40,9 @@ public final class FrostEffects extends Render {
     private static final ResourceLocation IRON_BAR = texture("gui/boss_bar/wroughtnaut_bar_base");
     private static final ResourceLocation IRON_FRAME = texture("gui/boss_bar/wroughtnaut_bar_overlay");
     static Predicate<EntityLivingBase> wrought = e -> false;
+    private static final int BOSS_GRACE_TICKS = 60;
     private EntityLivingBase boss;
+    private int unseenTicks;
     private boolean iron, showBar;
     private Loop theme;
     private ISound background;
@@ -121,27 +124,47 @@ public final class FrostEffects extends Render {
         else background = event.result;
     }
 
+    private static boolean active(EntityLivingBase candidate) {
+        if (!candidate.isEntityAlive()) return false;
+        if (candidate instanceof EntityFrostmaw frost) return frost.awake();
+        if (candidate instanceof Umvuthi chief) return chief.hostile();
+        return wrought.test(candidate);
+    }
+
+    private EntityLivingBase selectBoss(Minecraft mc) {
+        if (mc.theWorld == null || mc.thePlayer == null || !mc.thePlayer.isEntityAlive()) return null;
+        double rangeSq = 50 * 50;
+        if (boss != null && mc.theWorld.getEntityByID(boss.getEntityId()) == boss && active(boss)) {
+            if (boss.getDistanceSqToEntity(mc.thePlayer) < rangeSq && mc.thePlayer.canEntityBeSeen(boss)) {
+                unseenTicks = 0;
+                return boss;
+            }
+            if (++unseenTicks <= BOSS_GRACE_TICKS) return boss;
+        }
+        unseenTicks = 0;
+        EntityLivingBase nearest = null;
+        for (Object object : mc.theWorld.loadedEntityList) {
+            if (!(object instanceof EntityLivingBase candidate) || !active(candidate)) continue;
+            double distance = candidate.getDistanceSqToEntity(mc.thePlayer);
+            if (distance < rangeSq && mc.thePlayer.canEntityBeSeen(candidate)) {
+                rangeSq = distance;
+                nearest = candidate;
+            }
+        }
+        return nearest;
+    }
+
     @SubscribeEvent
     public void tick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getMinecraft();
-        boss = null;
-        if (mc.theWorld != null && mc.thePlayer != null) {
-            double best = 50 * 50;
-            for (Object object : mc.theWorld.loadedEntityList) {
-                if (!(object instanceof EntityLivingBase candidate)) continue;
-                if (!(candidate instanceof EntityFrostmaw frost ? frost.awake() : wrought.test(candidate))) continue;
-                double range = candidate.getDistanceSqToEntity(mc.thePlayer);
-                if (range < best && candidate.isEntityAlive() && mc.thePlayer.canEntityBeSeen(candidate)) {
-                    best = range;
-                    boss = candidate;
-                }
-            }
-        }
-        iron = boss != null && !(boss instanceof EntityFrostmaw);
-        showBar = boss != null && (iron ? WroughtConfig.bossBar : FrostmawConfig.hasBossBar);
+        boss = selectBoss(mc);
+        // Umvuthi already uses the vanilla boss bar in RenderGrove.
+        boolean chief = boss instanceof Umvuthi;
+        iron = boss != null && !chief && !(boss instanceof EntityFrostmaw);
+        showBar = iron ? WroughtConfig.bossBar : boss instanceof EntityFrostmaw && FrostmawConfig.hasBossBar;
         boolean play = boss != null && (!iron || WroughtConfig.music);
-        String cue = iron ? "wroughtnaut.theme" : "frostmaw.theme";
+        String cue = chief ? "umvuthi.theme" : iron ? "wroughtnaut.theme" : "frostmaw.theme";
         if (theme != null && (!play || !cue.equals(
             theme.getPositionedSoundLocation()
                 .getResourcePath())

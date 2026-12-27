@@ -1,6 +1,7 @@
 package industries.angelic.mobrewindmm.common.savanna;
 
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityList;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
@@ -12,6 +13,8 @@ import net.minecraft.util.MathHelper;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
+
+import industries.angelic.mobrewindmm.config.CompatibilityConfig;
 
 /** One tracked cast. Only the server selects hits and publishes the clipped beam endpoint. */
 public final class SolarEffect extends Entity {
@@ -122,6 +125,9 @@ public final class SolarEffect extends Entity {
     private void hurt(EntityLivingBase t, float damage, boolean burn) {
         DamageSource src = caster instanceof EntityPlayer player ? DamageSource.causePlayerDamage(player)
             : DamageSource.causeMobDamage(caster);
+        // The elemental rejects non-fire hits before the beam can ignite it.
+        if (kind() == BEAM && CompatibilityConfig.solarBeamQuicksilver
+            && "ThaumicConcilium.QuicksilverElemental".equals(EntityList.getEntityString(t))) src.setFireDamage();
         if (t.attackEntityFrom(src, damage) && burn) t.setFire(5);
     }
 
@@ -134,7 +140,8 @@ public final class SolarEffect extends Entity {
         }
         Vec3 a = position(), b = dart ? a.addVector(motionX, motionY, motionZ)
             : a.addVector(dir.xCoord * length, dir.yCoord * length, dir.zCoord * length);
-        MovingObjectPosition block = worldObj.rayTraceBlocks(a, b);
+        // 1.7.10 moves the start vector during block tracing. Keep a intact for entity hits.
+        MovingObjectPosition block = worldObj.rayTraceBlocks(position(), b);
         if (block != null) b = block.hitVec;
         double dx = b.xCoord - posX, dy = b.yCoord - posY, dz = b.zCoord - posZ;
         dataWatcher.updateObject(23, (float) dx);

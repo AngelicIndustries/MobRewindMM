@@ -31,6 +31,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 import industries.angelic.mobrewindmm.client.GrottolMusic;
 import industries.angelic.mobrewindmm.client.GrottolSparkle;
 import industries.angelic.mobrewindmm.common.DeathDrop;
+import industries.angelic.mobrewindmm.common.Habitats;
 import industries.angelic.mobrewindmm.common.MMAchievements;
 import industries.angelic.mobrewindmm.common.SpawnTerrain;
 import industries.angelic.mobrewindmm.common.item.MMItems;
@@ -156,7 +157,7 @@ public final class EntityGrottol extends EntityCreature implements IMob {
             || worldObj.difficultySetting == EnumDifficulty.PEACEFUL) return false;
         int x = MathHelper.floor_double(posX), y = MathHelper.floor_double(boundingBox.minY),
             z = MathHelper.floor_double(posZ);
-        if (y < 1 || (MobConfig.recheckSpawnBiomes && !habitat(worldObj.getBiomeGenForCoords(x, z)))
+        if (y < 1 || (MobConfig.recheckSpawnBiomes && !Habitats.GROTTOL.test(worldObj.getBiomeGenForCoords(x, z)))
             || worldObj.canBlockSeeTheSky(x, y, z)
             || worldObj.getSavedLightValue(EnumSkyBlock.Block, x, y, z) > 0
             || worldObj.getBlockLightValue(x, y, z) > rand.nextInt(8)) return false;

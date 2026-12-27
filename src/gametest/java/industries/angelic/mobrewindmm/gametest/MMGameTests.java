@@ -33,6 +33,7 @@ import industries.angelic.behavioral.gametest.TestContext;
 import industries.angelic.depensurer.api.DepEnsurerAPI;
 import industries.angelic.mobrewindmm.common.entity.EntityElokosa;
 import industries.angelic.mobrewindmm.common.entity.EntityElokosaHowler;
+import industries.angelic.mobrewindmm.common.savanna.MMSolarGameTests;
 import industries.angelic.mobrewindmm.common.savanna.MMStructureGameTests;
 import industries.angelic.mobrewindmm.common.savanna.Umvuthana;
 import industries.angelic.mobrewindmm.config.MMConfig;
@@ -48,6 +49,7 @@ public final class MMGameTests {
     public void init(FMLInitializationEvent event) {
         GameTests.register(MMGameTests.class);
         GameTests.register(MMLanternGameTests.class);
+        GameTests.register(MMSolarGameTests.class);
         // Raised terrain extends outside the arena. Use the disposable server world.
         if (System.getProperty("behavioral.gametest") != null) {
             GameTests.register(MMSpawnGameTests.class);

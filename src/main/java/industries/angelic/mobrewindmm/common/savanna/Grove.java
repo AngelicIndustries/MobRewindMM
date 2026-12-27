@@ -26,6 +26,7 @@ import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import industries.angelic.mobrewindmm.common.FrostmawSites;
+import industries.angelic.mobrewindmm.common.Habitats;
 import industries.angelic.mobrewindmm.config.MMConfig;
 
 public final class Grove implements IWorldGenerator {
@@ -115,7 +116,7 @@ public final class Grove implements IWorldGenerator {
         return x == 25 * rx + (r.nextInt(17) + r.nextInt(17)) / 2 && z == 25 * rz + (r.nextInt(17) + r.nextInt(17)) / 2;
     }
 
-    static boolean habitat(BiomeGenBase biome) {
+    public static boolean habitat(BiomeGenBase biome) {
         if (Savanna.savanna(biome)) return true;
         if (biome == null) return false;
         for (String name : MMConfig.extraGroveBiomes) if (name.trim()
@@ -130,7 +131,7 @@ public final class Grove implements IWorldGenerator {
                 .isMapFeaturesEnabled()
             || !candidate(w.getSeed(), cx, cz)) return;
         int x = cx * 16 + 8, z = cz * 16 + 8;
-        if (!habitat(w.getBiomeGenForCoords(x, z)) || FrostmawSites.villageNearby(w, cx, cz)) return;
+        if (!Habitats.GROVE.test(w.getBiomeGenForCoords(x, z)) || FrostmawSites.villageNearby(w, cx, cz)) return;
         Sites sites = Sites.get(w);
         if (!sites.built.contains(key(cx, cz)) && sites.pending.add(key(cx, cz))) sites.markDirty();
     }

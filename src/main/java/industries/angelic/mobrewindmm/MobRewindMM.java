@@ -1,6 +1,7 @@
 package industries.angelic.mobrewindmm;
 
 import java.util.Collections;
+import java.util.function.Predicate;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -41,12 +42,14 @@ public final class MobRewindMM {
         // Forge compares snapshot hashes lexically. Test for the shared API instead.
         try {
             ClassLoader loader = MobRewindMM.class.getClassLoader();
+            Class.forName("industries.angelic.behavioral.entity.SpawnBiomes", false, loader)
+                .getConstructor(Predicate.class, String[].class);
             Class.forName("industries.angelic.behavioral.entity.PotionSlots", false, loader)
                 .getMethod("forRegistry", String.class, int.class);
         } catch (ReflectiveOperationException e) {
-            LOG.error("Mob Rewind: MM needs Behavioral 53108de-snapshot or a compatible newer build.");
+            LOG.error("Mob Rewind: MM needs Behavioral 2d9dc85-snapshot or a compatible newer build.");
             throw new MissingModsException(
-                Collections.singleton(VersionParser.parseVersionReference("behavioral@[53108de-snapshot]")));
+                Collections.singleton(VersionParser.parseVersionReference("behavioral@[2d9dc85-snapshot]")));
         }
     }
 

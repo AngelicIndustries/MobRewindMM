@@ -173,7 +173,7 @@ public final class RenderGrove extends GeoEntityRenderer<Umvuthana> {
         boolean loop = a == Act.IDLE;
         double ticks = (loop ? e.ticksExisted : e.frame()) + partial;
         if (e instanceof Umvuthi boss) {
-            if (boss.isEntityAlive()) BossStatus.setBossStatus(boss, true);
+            if (boss.isEntityAlive()) BossStatus.setBossStatus(boss, false);
             if (loop) clip = "idle";
             if (a == Act.GUARDS || a == Act.CRANES) ticks %= 17;
         } else {

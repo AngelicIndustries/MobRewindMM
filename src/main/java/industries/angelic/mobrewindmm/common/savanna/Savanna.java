@@ -16,6 +16,7 @@ import cpw.mods.fml.common.registry.EntityRegistry;
 import cpw.mods.fml.common.registry.GameRegistry;
 import industries.angelic.behavioral.host.Replacements;
 import industries.angelic.mobrewindmm.MobRewindMM;
+import industries.angelic.mobrewindmm.common.Habitats;
 import industries.angelic.mobrewindmm.common.item.MMSpawnEgg;
 import industries.angelic.mobrewindmm.config.MMConfig;
 import industries.angelic.mobrewindmm.config.MobConfig;
@@ -68,13 +69,13 @@ public final class Savanna {
                 && (MMConfig.disableBarakoa || !Loader.isModLoaded("mowziesmobs")));
     }
 
-    static boolean savanna(BiomeGenBase biome) {
+    public static boolean savanna(BiomeGenBase biome) {
         return biome != null && BiomeDictionary.isBiomeOfType(biome, BiomeDictionary.Type.SAVANNA);
     }
 
     public static void postInit() {
         Masks.legacy();
-        if (patrols()) for (BiomeGenBase b : BiomeGenBase.getBiomeGenArray()) if (savanna(b))
+        if (patrols()) for (BiomeGenBase b : BiomeGenBase.getBiomeGenArray()) if (Habitats.PATROL.test(b))
             EntityRegistry.addSpawn(Umvuthana.Raptor.class, MMConfig.patrolWeight, 1, 1, EnumCreatureType.monster, b);
     }
 }
