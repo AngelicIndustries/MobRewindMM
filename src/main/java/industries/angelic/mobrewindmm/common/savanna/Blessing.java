@@ -27,6 +27,7 @@ import cpw.mods.fml.common.network.simpleimpl.MessageContext;
 import cpw.mods.fml.common.network.simpleimpl.SimpleNetworkWrapper;
 import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
+import industries.angelic.mobrewindmm.common.MMPotion;
 import industries.angelic.mobrewindmm.common.item.MoonPaw;
 import industries.angelic.mobrewindmm.config.MMConfig;
 import io.netty.buffer.ByteBuf;
@@ -36,25 +37,12 @@ public final class Blessing extends Item {
     private static final SimpleNetworkWrapper CHANNEL = NetworkRegistry.INSTANCE.newSimpleChannel("mobrewindmm:sun");
     private static final Map<UUID, Integer> REQUESTS = new ConcurrentHashMap<>();
     private static final String READY = "mobrewindmm.sunReady";
+    private static final int MAX_TIMED_TICKS = 1440 * 1200;
     private static Potion power, sunblock;
 
-    private static final class SolarPotion extends Potion {
-
-        private static int slot(int id) {
-            if (id >= potionTypes.length || potionTypes[id] != null) throw new IllegalStateException(
-                "Potion " + id + " unavailable. Change the savanna IDs in mobrewindmm.cfg.");
-            return id;
-        }
-
-        SolarPotion(int id, String key) {
-            super(slot(id), false, 0xffcd39);
-            setPotionName("potion.mobrewindmm." + key);
-        }
-    }
-
     Blessing() {
-        power = new SolarPotion(MMConfig.blessingPotionId, "suns_blessing");
-        sunblock = new SolarPotion(MMConfig.sunblockPotionId, "sunblock");
+        power = new MMPotion(MMConfig.blessingPotionId, false, 0xffcd39, "suns_blessing");
+        sunblock = new MMPotion(MMConfig.sunblockPotionId, false, 0xffcd39, "sunblock");
         CHANNEL.registerMessage(Receive.class, Request.class, 0, Side.SERVER);
         setUnlocalizedName("mobrewindmm.grant_suns_blessing");
         setTextureName("mobrewindmm:grant_suns_blessing");
@@ -137,8 +125,14 @@ public final class Blessing extends Item {
 
     @SubscribeEvent
     public void tick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || event.side != Side.SERVER) return;
+        if (event.phase != TickEvent.Phase.END) return;
         EntityPlayer p = event.player;
+        if (event.side.isClient()) {
+            // Long-duration sync can clear vanilla's **:** flag even before the first cast.
+            PotionEffect effect = p.getActivePotionEffect(power);
+            if (effect != null && effect.getDuration() > MAX_TIMED_TICKS) effect.setPotionDurationMax(true);
+            return;
+        }
         Integer input = REQUESTS.remove(p.getUniqueID());
         if (input != null) cast(p, input);
     }
@@ -191,7 +185,7 @@ public final class Blessing extends Item {
         }
         int remaining = p.getActivePotionEffect(power)
             .getDuration();
-        if (remaining > 1440 * 1200) remaining = MMConfig.blessingMinutes * 1200;
+        if (remaining > MAX_TIMED_TICKS) remaining = MMConfig.blessingMinutes * 1200;
         remaining -= cost * 1200;
         p.removePotionEffect(power.id);
         if (remaining > 0) p.addPotionEffect(new PotionEffect(power.id, remaining, 0, true));

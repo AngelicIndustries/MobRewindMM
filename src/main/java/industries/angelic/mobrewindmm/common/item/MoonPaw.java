@@ -25,6 +25,7 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import industries.angelic.mobrewindmm.common.MMPotion;
 import industries.angelic.mobrewindmm.common.PawUse;
 import industries.angelic.mobrewindmm.config.ElokosaConfig;
 
@@ -40,28 +41,14 @@ public final class MoonPaw extends Item {
     private IIcon closed;
 
     public static void register() {
-        fragility = new Curse(ElokosaConfig.fragilityPotionId, 10874950, "fragility");
-        eclipse = new Curse(ElokosaConfig.eclipsePotionId, 0xf0f0f0, "eclipsed");
+        fragility = new MMPotion(ElokosaConfig.fragilityPotionId, true, 10874950, "fragility");
+        eclipse = new MMPotion(ElokosaConfig.eclipsePotionId, true, 0xf0f0f0, "eclipsed");
         Potion[] effects = { Potion.weakness, Potion.moveSlowdown, Potion.digSlowdown, fragility, eclipse };
         for (int i = 0; i < effects.length; i++) {
             PAWS[i] = new MoonPaw(i, effects[i]);
             GameRegistry.registerItem(PAWS[i], "elokosa_paw_" + NAMES[i]);
         }
         MinecraftForge.EVENT_BUS.register(new Events());
-    }
-
-    private static final class Curse extends Potion {
-
-        private static int available(int id) {
-            if (id >= potionTypes.length || potionTypes[id] != null) throw new IllegalStateException(
-                "Potion " + id + " unavailable. Change the Elokosa potion IDs in mobrewindmm.cfg.");
-            return id;
-        }
-
-        Curse(int id, int color, String key) {
-            super(available(id), true, color);
-            setPotionName("potion.mobrewindmm." + key);
-        }
     }
 
     private MoonPaw(int phase, Potion effect) {
