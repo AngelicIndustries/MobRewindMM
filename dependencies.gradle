@@ -56,6 +56,7 @@ dependencies {
     runtimeOnlyNonPublishable("industries.angelic.wawelauth:WawelAuth:1.0.7:dev")
     runtimeOnlyNonPublishable("com.github.GTNewHorizons:Hodgepodge:2.8.28:dev")
     runtimeOnlyNonPublishable("com.github.GTNewHorizons:NotEnoughItems:2.9.35-GTNH:dev")
+    compileOnly("com.github.GTNewHorizons:NotEnoughItems:2.9.35-GTNH:dev") { transitive = false }
     runtimeOnlyNonPublishable("com.github.GTNewHorizons:ModularUI2:2.4.7-1.7.10:dev")
     runtimeOnlyNonPublishable("curse.maven:archaicfix-677782:6785842")
     runtimeOnlyNonPublishable("com.github.GTNewHorizons:Angelica:2.2.59:dev")

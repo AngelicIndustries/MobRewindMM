@@ -11,6 +11,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.potion.PotionEffect;
+import net.minecraft.potion.PotionHelper;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.event.brewing.PotionBrewEvent;
 
@@ -29,7 +30,9 @@ public final class NagaFang extends Item {
         setUnlocalizedName("mobrewindmm.naga_fang");
         setTextureName("mobrewindmm:naga_fang");
         setCreativeTab(CreativeTabs.tabMaterials);
-        setPotionEffect("+0-1+2+3+10+13&4-4");
+        // Use the existing pufferfish transformation for canBrew. A separate metadata path
+        // would make NEI generate a second set of Water Breathing recipes before our event runs.
+        setPotionEffect(PotionHelper.field_151423_m);
     }
 
     @SubscribeEvent
@@ -47,6 +50,11 @@ public final class NagaFang extends Item {
         }
         if (used && --ingredient.stackSize <= 0) event.setItem(3, null);
         event.setCanceled(true);
+    }
+
+    public static ItemStack potion(boolean extended, boolean splash) {
+        int metadata = extended ? BASE | LONG : BASE;
+        return bottle(splash ? PotionHelper.applyIngredient(metadata, PotionHelper.gunpowderEffect) : metadata);
     }
 
     private static ItemStack bottle(int metadata) {
