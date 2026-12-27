@@ -40,12 +40,12 @@ public final class MMConfig {
     @Config.RangeInt(min = 0, max = 1440)
     public static int novaCost = 60;
 
+    @Config.Comment("Use 1 to 127, or higher with the EndlessIDs potion module.")
     @Config.DefaultInt(115)
-    @Config.RangeInt(min = 1, max = 127)
     @Config.RequiresMcRestart
     public static int blessingPotionId = 115;
+    @Config.Comment("Use 1 to 127, or higher with the EndlessIDs potion module.")
     @Config.DefaultInt(116)
-    @Config.RangeInt(min = 1, max = 127)
     @Config.RequiresMcRestart
     public static int sunblockPotionId = 116;
 

@@ -23,12 +23,12 @@ public final class ElokosaConfig {
     @Config.RangeInt(min = 1, max = 32767)
     @Config.RequiresMcRestart
     public static int numberOfUses = 3;
+    @Config.Comment("Use 1 to 127, or higher with the EndlessIDs potion module.")
     @Config.DefaultInt(113)
-    @Config.RangeInt(min = 1, max = 127)
     @Config.RequiresMcRestart
     public static int fragilityPotionId = 113;
+    @Config.Comment("Use 1 to 127, or higher with the EndlessIDs potion module.")
     @Config.DefaultInt(114)
-    @Config.RangeInt(min = 1, max = 127)
     @Config.RequiresMcRestart
     public static int eclipsePotionId = 114;
 

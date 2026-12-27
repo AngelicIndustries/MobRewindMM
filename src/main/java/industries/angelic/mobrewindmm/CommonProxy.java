@@ -86,8 +86,7 @@ public class CommonProxy {
         Replacements.own(MobRewindMM.MODID + ".elokosa", EntityElokosa.class, ElokosaBrain.BEHAVIOR);
         Replacements.own(MobRewindMM.MODID + ".elokosa_howler", EntityElokosaHowler.class, ElokosaBrain.BEHAVIOR);
         MobLocomotion.protectPackage("industries.angelic.mobrewindmm.common");
-        PotionSlots.ensureCapacity(128);
-        PotionSlots slots = new PotionSlots("config/mobrewindmm/mobrewindmm.cfg");
+        PotionSlots slots = PotionSlots.forRegistry("config/mobrewindmm/mobrewindmm.cfg", 128);
         if (!PoisonResistance.useSharedEffect())
             slots.add("naga.poisonResistancePotionId", NagaConfig.poisonResistancePotionId, 1, 127);
         slots.add("elokosa.fragilityPotionId", ElokosaConfig.fragilityPotionId, 1, 127)

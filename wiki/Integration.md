@@ -10,7 +10,7 @@ Use Forge 10.13.4.1614, mod ID `mobrewindmm`, package `industries.angelic.mobrew
 | Dependency | Use |
 | --- | --- |
 | [Mob Rewind](https://github.com/AngelicIndustries/MobRewind) | Optional. MM uses its Poison Resistance for [Naga fang brewing](Naga.md) when available. MM registers its own spawn eggs in either setup. |
-| [Behavioral](https://github.com/AngelicIndustries/Behavioral) | Use `2ea3377-snapshot` or a compatible newer build. |
+| [Behavioral](https://github.com/AngelicIndustries/Behavioral) | Use `53108de-snapshot` or a compatible newer build. |
 | [Dep Ensurer](https://github.com/AngelicIndustries/DepEnsurer) | Require 0.0.1 for the early scan, declaration and resource pack. Keep the modern jar off the compile and runtime classpaths. |
 | Salamander and GTNHLib | Start with `c897c64-snapshot` and 0.12.21 respectively for animated geometry and synced config. |
 | AngelLib and UniMixins | Install AngelLib 1.0.4 or newer and UniMixins on both sides. |
@@ -21,16 +21,16 @@ Use Forge 10.13.4.1614, mod ID `mobrewindmm`, package `industries.angelic.mobrew
 | Sea Monsters | Reference and coexistence test only. |
 
 The default build and dev game run without Mob Rewind. Use `-PwithMobRewind` to test with
-`54f9a30-snapshot` or `-PmobRewindJar=/path/to/dev.jar` for a local build. Both options affect
+`71915b4-snapshot` or `-PmobRewindJar=/path/to/dev.jar` for a local build. Both options affect
 only the dev runtime. Use `-PbehavioralJar` and `-PdepEnsurerDir` for local overrides.
 
 Forge orders snapshot hashes as version strings. MM keeps Behavioral mandatory and checks
-for the shared `entity.PotionSlots` API during mod construction.
+for the shared `entity.PotionSlots.forRegistry` API during mod construction.
 
 If an effect ID is in use, the log names the conflicting keys in `config/mobrewindmm/mobrewindmm.cfg`
 and suggests IDs free at that point in startup. Check the rest of the pack and use the same IDs on both sides.
 Ars Magica 2 can use 113-116, the defaults for Fragility, Eclipse, Sun's Blessing and Sunblock.
-MM never renumbers effects automatically.
+With the EndlessIDs potion module, you can use free IDs above 127. MM never renumbers effects automatically.
 
 Do not pin unpublished APIs in CI. Register items, blocks and entities in common pre-init, then recipes,
 effects and networking, then validated spawns in post-init. Keep renderers, sound handlers, input and HUD
