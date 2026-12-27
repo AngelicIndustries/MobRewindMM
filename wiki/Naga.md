@@ -5,10 +5,11 @@ The registry name is `mobrewindmm.naga`. Twilight Forest's Naga is independent.
 
 ## Shore patrol
 
-The Naga uses the monster list at weight 20, groups of 1-2. It needs dark, sky-exposed grass or stone at
-Y 68 or higher in Stone Beach or a beach tagged hilly or mountainous. Villages are excluded.
-The spawn check raises the Naga five blocks and checks that its full 3 by 1 hitbox is clear.
-The default spawn weight and minimum Y are configurable under `naga`. Set the weight to zero
+The Naga uses the monster list at weight 20, groups of 1-2. It needs dark, sky-exposed grass or stone
+in Stone Beach or a beach tagged hilly or mountainous. Villages are excluded. The ground or water
+in at least one of eight nearby columns must be five blocks lower. Set `naga.minimumDrop` to 0
+to allow flat shores. The spawn check then raises the Naga five blocks and checks that its full
+3 by 1 hitbox is clear. Set `naga.spawnWeight` to zero
 to disable natural spawns. A Naga has 30 health, a movement speed attribute of 12, 4 melee
 damage, a 40-block follow range and a 50-block home radius. It can despawn beyond 128 blocks
 and despawns immediately beyond 256 unless persistent.

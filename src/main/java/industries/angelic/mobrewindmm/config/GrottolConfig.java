@@ -14,10 +14,10 @@ public final class GrottolConfig {
     @Config.RequiresMcRestart
     public static int spawnWeight = 2;
 
-    @Config.Comment("Maximum height for natural Grottol spawns.")
-    @Config.DefaultInt(16)
-    @Config.RangeInt(min = 0, max = 255)
-    public static int maximumY = 16;
+    @Config.Comment("Minimum depth below the column surface for natural Grottol spawns.")
+    @Config.DefaultInt(48)
+    @Config.RangeInt(min = 0, max = 4096)
+    public static int minimumDepth = 48;
 
     private GrottolConfig() {}
 }

@@ -29,6 +29,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 import industries.angelic.mobrewindmm.client.NagaEffects;
 import industries.angelic.mobrewindmm.common.MMAchievements;
 import industries.angelic.mobrewindmm.common.item.MMItems;
+import industries.angelic.mobrewindmm.config.MobConfig;
 import industries.angelic.mobrewindmm.config.NagaConfig;
 
 public final class EntityNaga extends EntityCreature implements IMob {
@@ -407,19 +408,29 @@ public final class EntityNaga extends EntityCreature implements IMob {
         int x = MathHelper.floor_double(posX), y = MathHelper.floor_double(posY), z = MathHelper.floor_double(posZ);
         if (NagaConfig.spawnWeight <= 0 || worldObj.provider.dimensionId != 0
             || worldObj.difficultySetting == EnumDifficulty.PEACEFUL
-            || y < NagaConfig.minimumY
             || y + 6 > worldObj.getHeight()
-            || !habitat(worldObj.getBiomeGenForCoords(x, z))
+            || (MobConfig.recheckSpawnBiomes && !habitat(worldObj.getBiomeGenForCoords(x, z)))
             || !worldObj.canBlockSeeTheSky(x, y, z)
             || worldObj.getSavedLightValue(EnumSkyBlock.Block, x, y, z) > 0
             || worldObj.getBlockLightValue(x, y, z) > rand.nextInt(8)
             || worldObj.villageCollectionObj.findNearestVillage(x, y, z, 0) != null) return false;
         Block block = worldObj.getBlock(x, y - 1, z);
         if (block != Blocks.stone && block != Blocks.grass) return false;
+        if (!cliff(x, y, z)) return false;
         setPosition(posX, posY + 5, posZ);
         lifted = super.getCanSpawnHere();
         if (!lifted) setPosition(posX, posY - 5, posZ);
         return lifted;
+    }
+
+    private boolean cliff(int x, int y, int z) {
+        if (NagaConfig.minimumDrop == 0) return true;
+        for (int dx = -12; dx <= 12; dx += 12) for (int dz = -12; dz <= 12; dz += 12) {
+            if (dx == 0 && dz == 0 || !worldObj.blockExists(x + dx, y, z + dz)) continue;
+            int top = worldObj.getHeightValue(x + dx, z + dz);
+            if (top > 0 && y - top >= NagaConfig.minimumDrop) return true;
+        }
+        return false;
     }
 
     @Override

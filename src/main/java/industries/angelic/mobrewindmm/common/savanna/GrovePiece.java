@@ -95,9 +95,10 @@ final class GrovePiece {
     }
 
     boolean clear(World w) {
+        if (y < 0 || y + height >= w.getHeight()) return false;
         for (int bx = minX; bx <= maxX; bx++) for (int bz = minZ; bz <= maxZ; bz++) {
             int floor = Grove.ground(w, bx, bz);
-            if (Math.abs(floor - y) > 6) return false;
+            if (floor < 0 || Math.abs(floor - y) > 6) return false;
             for (int by = Math.min(floor, y); by <= y + height; by++) {
                 Block b = w.getBlock(bx, by, bz);
                 if (b.hasTileEntity(w.getBlockMetadata(bx, by, bz))) return false;
@@ -106,6 +107,7 @@ final class GrovePiece {
                     && b != Blocks.stone
                     && b != Blocks.sand
                     && b != Blocks.gravel
+                    && !"etfuturum:coarse_dirt".equals(Block.blockRegistry.getNameForObject(b))
                     && !b.isLeaves(w, bx, by, bz)
                     && !b.isWood(w, bx, by, bz)
                     && !b.isReplaceable(w, bx, by, bz)) return false;

@@ -273,7 +273,14 @@ public final class RenderSolar extends Render {
                 GL11.glPopMatrix();
                 GL11.glRotatef(-renderManager.playerViewY, 0, 1, 0);
                 double v = charging ? 0 : (int) (32 * progress) / 32D;
-                quad(charging ? 2 - 1.75 * progress : 1, 0, 256 - e.posY, .875, v + 1 / 32D, .125, -1 / 32D);
+                quad(
+                    charging ? 2 - 1.75 * progress : 1,
+                    0,
+                    e.worldObj.getHeight() - e.posY,
+                    .875,
+                    v + 1 / 32D,
+                    .125,
+                    -1 / 32D);
             } else if (e.kind() == SolarEffect.BEAM) {
                 Vec3 v = e.end();
                 if (ticks < 21) return;

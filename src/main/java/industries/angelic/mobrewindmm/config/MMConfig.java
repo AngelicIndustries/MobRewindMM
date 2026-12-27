@@ -15,6 +15,10 @@ public final class MMConfig {
     @Config.DefaultBoolean(true)
     public static boolean groves = true;
 
+    @Config.Comment("Extra biome names for groves in addition to SAVANNA. Does not change patrol spawn lists.")
+    @Config.DefaultStringList({})
+    public static String[] extraGroveBiomes = {};
+
     @Config.Comment("Modern patrols. AUTO avoids overlap with active legacy Barakoa. ON or OFF overrides this.")
     @Config.RequiresMcRestart
     @Config.DefaultString("AUTO")

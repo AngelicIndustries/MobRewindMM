@@ -135,10 +135,9 @@ public final class FrostmawSites implements IWorldGenerator {
         if (!snow(world.getBiomeGenForCoords(bx, bz))) return;
         int y = world.getPrecipitationHeight(bx, bz);
         if (world.getBlock(bx, y - 1, bz) == Blocks.snow_layer) y--;
-        if (y < 50 || y > 100
-            || !world.getBlock(bx, y - 1, bz)
-                .getMaterial()
-                .isSolid()
+        if (y < 1 || !world.getBlock(bx, y - 1, bz)
+            .getMaterial()
+            .isSolid()
             || villageNearby(world, cx, cz)
             || world.villageCollectionObj.findNearestVillage(bx, y, bz, 160) != null) return;
         AxisAlignedBB nearby = AxisAlignedBB.getBoundingBox(x - 100, y - 100, z - 100, x + 100, y + 100, z + 100);
@@ -152,7 +151,7 @@ public final class FrostmawSites implements IWorldGenerator {
         boss.setCrystal(
             entry.getCompoundTag("nbt")
                 .getBoolean("has_crystal"));
-        if (!world.getCollidingBoundingBoxes(boss, boss.boundingBox)
+        if (boss.boundingBox.maxY > world.getHeight() || !world.getCollidingBoundingBoxes(boss, boss.boundingBox)
             .isEmpty() || world.isAnyLiquid(boss.boundingBox)) return;
         if (world.spawnEntityInWorld(boss)) {
             sites.generated.add(site);

@@ -14,10 +14,5 @@ public final class LanternConfig {
     @Config.RequiresMcRestart
     public static int spawnWeight = 5;
 
-    @Config.Comment("Minimum height for natural Lantern spawns.")
-    @Config.DefaultInt(60)
-    @Config.RangeInt(min = 0, max = 255)
-    public static int minimumY = 60;
-
     private LanternConfig() {}
 }

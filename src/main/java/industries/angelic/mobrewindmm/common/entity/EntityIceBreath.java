@@ -128,12 +128,13 @@ public final class EntityIceBreath extends Entity {
 
     private void freezeWater(Vec3 origin) {
         int bx = MathHelper.floor_double(posX), by = MathHelper.floor_double(posY), bz = MathHelper.floor_double(posZ);
+        int top = Math.min(worldObj.getHeight() - 2, by + 10);
         for (int x = bx - 10; x <= bx + 10; x++) for (int z = bz - 10; z <= bz + 10; z++) {
             double dx = x + 0.5 - posX, dz = z + 0.5 - posZ;
             if (dx * dx + dz * dz > 100
                 || Math.abs(MathHelper.wrapAngleTo180_double(Math.toDegrees(Math.atan2(-dx, dz)) - rotationYaw)) > 22.5
                 || !worldObj.blockExists(x, by, z)) continue;
-            for (int y = Math.max(by - 10, 0); y <= Math.min(254, by + 10); y++) {
+            for (int y = Math.max(by - 10, 0); y <= top; y++) {
                 net.minecraft.block.Block block = worldObj.getBlock(x, y, z);
                 if ((block != Blocks.water && block != Blocks.flowing_water) || !worldObj.isAirBlock(x, y + 1, z)
                     || !covers(x + 0.5, y + 0.5, z + 0.5)) continue;

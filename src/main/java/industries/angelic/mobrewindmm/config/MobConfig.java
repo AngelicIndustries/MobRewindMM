@@ -8,6 +8,10 @@ import industries.angelic.mobrewindmm.MobRewindMM;
 @Config.Sync
 public final class MobConfig {
 
+    @Config.Comment("Check the biome again at spawn time. Disable when a spawner such as JAS selects biomes. Does not change spawn lists or structures.")
+    @Config.DefaultBoolean(true)
+    public static boolean recheckSpawnBiomes = true;
+
     @Config.Comment("Enable Lanterns.")
     @Config.DefaultBoolean(true)
     @Config.RequiresMcRestart

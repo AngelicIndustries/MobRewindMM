@@ -21,6 +21,7 @@ import industries.angelic.behavioral.gametest.TestContext;
 import industries.angelic.mobrewindmm.common.entity.EntityLantern;
 import industries.angelic.mobrewindmm.common.item.MMItems;
 import industries.angelic.mobrewindmm.config.LanternConfig;
+import industries.angelic.mobrewindmm.config.MobConfig;
 
 public final class MMLanternGameTests {
 
@@ -98,8 +99,7 @@ public final class MMLanternGameTests {
             .succeed();
     }
 
-    @GameTest(
-        description = "A dark Roofed Forest log is valid. Stone, light, low altitude and disabled spawns are not.")
+    @GameTest(description = "A dark Roofed Forest log is valid. Stone, light, rock cover and disabled spawns are not.")
     public static void habitat(TestContext t) {
         int registrations = 0;
         for (BiomeGenBase.SpawnListEntry entry : BiomeGenBase.roofedForest.getSpawnableList(EnumCreatureType.ambient)) {
@@ -119,26 +119,31 @@ public final class MMLanternGameTests {
             .getBiomeArray();
         int index = (x & 15) + 16 * (z & 15);
         byte previous = biomes[index];
-        int weight = LanternConfig.spawnWeight, minimum = LanternConfig.minimumY;
+        int weight = LanternConfig.spawnWeight;
+        boolean recheck = MobConfig.recheckSpawnBiomes;
         t.onEnd(() -> {
             biomes[index] = previous;
             LanternConfig.spawnWeight = weight;
-            LanternConfig.minimumY = minimum;
+            MobConfig.recheckSpawnBiomes = recheck;
         });
         biomes[index] = (byte) BiomeGenBase.roofedForest.biomeID;
         LanternConfig.spawnWeight = 5;
-        LanternConfig.minimumY = 60;
+        MobConfig.recheckSpawnBiomes = true;
         t.fill(-1, 0, -1, 1, 3, 1, Blocks.stone);
         t.fill(0, 1, 0, 0, 2, 0, Blocks.air);
         t.setBlock(0, 0, 0, Blocks.log);
         EntityLantern mob = new EntityLantern(t.world());
         mob.setPosition(t.x(0), t.y(1), t.z(0));
-        t.check(!mob.getCanSpawnHere(), "spawned too low");
-        LanternConfig.minimumY = 1;
+        t.check(!mob.getCanSpawnHere(), "spawned in a cave");
+        t.setBlock(0, 3, 0, Blocks.log);
         t.check(
             SpawnerAnimals.canCreatureTypeSpawnAtLocation(EnumCreatureType.ambient, t.world(), x, (int) t.y(1), z),
             "vanilla rejected log");
         t.check(mob.getCanSpawnHere(), "rejected dark log");
+        biomes[index] = (byte) BiomeGenBase.plains.biomeID;
+        t.check(!mob.getCanSpawnHere(), "ignored forest check");
+        MobConfig.recheckSpawnBiomes = false;
+        t.check(mob.getCanSpawnHere(), "rejected spawner biome");
         LanternConfig.spawnWeight = 0;
         t.check(!mob.getCanSpawnHere(), "weight zero");
         LanternConfig.spawnWeight = 5;

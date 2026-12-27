@@ -111,6 +111,7 @@ Edit the same `savanna` section as the Barakoa switch. Restart after changing sp
 | Setting | Default | Purpose |
 | --- | --- | --- |
 | `groves` | true | Generate new groves independently of patrols. |
+| `extraGroveBiomes` | empty | Additional biome names for groves. Enter one per line. |
 | `patrols` | AUTO | Enable modern patrols when legacy MM is absent or Barakoa are disabled. ON and OFF override AUTO. |
 | `patrolWeight` | 5 | Savanna monster spawn weight. Zero disables natural patrols. |
 | `goldBlocks` | 7 | First blessing price on each boss. |
@@ -124,7 +125,7 @@ targets and attack turns through Behavioral. The leader can block frontal hits a
 Use the regular Umvuthana egg for one merchant.
 
 Grove candidates use triangular spacing of 25 chunks, separation 8 and salt 23311138. The site must
-be at Y 50 to 100 and clear of villages. Placement waits for a player within six chunks, populated
+have dry, fairly level ground clear of villages. Placement waits for a player within six chunks, populated
 terrain in a five-by-five chunk area and a difficulty above Peaceful. The site records its location
 to avoid respawning the boss or refilling chests. Placement attempts five to nine residents.
 

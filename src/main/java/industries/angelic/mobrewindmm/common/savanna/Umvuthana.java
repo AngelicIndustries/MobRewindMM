@@ -29,6 +29,8 @@ import cpw.mods.fml.common.Optional;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import industries.angelic.mobrewindmm.common.DeathDrop;
+import industries.angelic.mobrewindmm.common.SpawnTerrain;
+import industries.angelic.mobrewindmm.config.MobConfig;
 
 public class Umvuthana extends EntityCreature implements GeoEntity, IMob {
 
@@ -317,8 +319,8 @@ public class Umvuthana extends EntityCreature implements GeoEntity, IMob {
         int x = MathHelper.floor_double(posX), z = MathHelper.floor_double(posZ),
             y = MathHelper.floor_double(boundingBox.minY);
         Block floor = worldObj.getBlock(x, y - 1, z);
-        return y >= 60 && (floor == Blocks.grass || floor == Blocks.sand)
-            && Savanna.savanna(worldObj.getBiomeGenForCoords(x, z))
+        return (floor == Blocks.grass || floor == Blocks.sand) && SpawnTerrain.surface(worldObj, x, y, z)
+            && (!MobConfig.recheckSpawnBiomes || Savanna.savanna(worldObj.getBiomeGenForCoords(x, z)))
             && worldObj.villageCollectionObj.findNearestVillage(x, y, z, 0) == null
             && !Grove.nearby(worldObj, x, z)
             && super.getCanSpawnHere();

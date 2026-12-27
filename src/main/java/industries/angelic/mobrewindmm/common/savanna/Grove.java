@@ -17,6 +17,7 @@ import net.minecraft.util.IIcon;
 import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldSavedData;
+import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraft.world.chunk.IChunkProvider;
 
 import cpw.mods.fml.common.IWorldGenerator;
@@ -114,6 +115,14 @@ public final class Grove implements IWorldGenerator {
         return x == 25 * rx + (r.nextInt(17) + r.nextInt(17)) / 2 && z == 25 * rz + (r.nextInt(17) + r.nextInt(17)) / 2;
     }
 
+    static boolean habitat(BiomeGenBase biome) {
+        if (Savanna.savanna(biome)) return true;
+        if (biome == null) return false;
+        for (String name : MMConfig.extraGroveBiomes) if (name.trim()
+            .equalsIgnoreCase(biome.biomeName)) return true;
+        return false;
+    }
+
     @Override
     public void generate(Random r, int cx, int cz, World w, IChunkProvider gen, IChunkProvider provider) {
         if (!MMConfig.groves || w.provider.dimensionId != 0
@@ -121,7 +130,7 @@ public final class Grove implements IWorldGenerator {
                 .isMapFeaturesEnabled()
             || !candidate(w.getSeed(), cx, cz)) return;
         int x = cx * 16 + 8, z = cz * 16 + 8;
-        if (!Savanna.savanna(w.getBiomeGenForCoords(x, z)) || FrostmawSites.villageNearby(w, cx, cz)) return;
+        if (!habitat(w.getBiomeGenForCoords(x, z)) || FrostmawSites.villageNearby(w, cx, cz)) return;
         Sites sites = Sites.get(w);
         if (!sites.built.contains(key(cx, cz)) && sites.pending.add(key(cx, cz))) sites.markDirty();
     }
@@ -161,14 +170,14 @@ public final class Grove implements IWorldGenerator {
         s.markDirty();
         if (s.built.contains(key(cx, cz))) return false;
         int x = cx * 16 + 8, z = cz * 16 + 8, y = ground(w, x, z);
-        if (y < 50 || y > 100 || w.villageCollectionObj.findNearestVillage(x, y, z, 160) != null) return false;
+        if (y < 2 || w.villageCollectionObj.findNearestVillage(x, y, z, 160) != null) return false;
         Random r = new Random(w.getSeed() ^ key(cx, cz) ^ 23311138);
         List<GrovePiece> plan = new ArrayList<>();
         int turn = r.nextInt(4);
         plan.add(new GrovePiece("firepit", x, y, z, r.nextInt(4), -3, -2, -3));
         int bx = x + GrovePiece.dx(0, 9, turn), bz = z + GrovePiece.dz(0, 9, turn);
         int by = ground(w, bx, bz);
-        if (Math.abs(by - y) > 4) return false;
+        if (by < 0 || Math.abs(by - y) > 4) return false;
         plan.add(new GrovePiece("umvuthi_throne", bx, by, bz, turn, -9, 0, 0));
         for (GrovePiece piece : plan) if (!piece.clear(w)) return false;
         scatter(w, plan, r, x, y, z, "platform", 2 + r.nextInt(2), 2, 13, 8, 30);
@@ -185,7 +194,7 @@ public final class Grove implements IWorldGenerator {
             int distance = r.nextInt(10) + 2;
             int px = x + (int) Math.round(distance * Math.sin(a)), pz = z + (int) Math.round(distance * Math.cos(a));
             int py = ground(w, px, pz);
-            if (Math.abs(py - y) > 3 || w.getBlock(px, py, pz) != Blocks.grass) continue;
+            if (py < 0 || Math.abs(py - y) > 3 || w.getBlock(px, py, pz) != Blocks.grass) continue;
             Umvuthana u = new Umvuthana(w);
             u.setLocationAndAngles(px + .5, py + 1, pz + .5, r.nextInt(360), 0);
             if (!w.getCollidingBoundingBoxes(u, u.boundingBox)
@@ -216,7 +225,7 @@ public final class Grove implements IWorldGenerator {
             int px = x + (int) Math.floor(distance * Math.sin(angle)),
                 pz = z + (int) Math.floor(distance * Math.cos(angle));
             int py = ground(w, px, pz);
-            if (Math.abs(py - y) > 5) continue;
+            if (py < 0 || Math.abs(py - y) > 5) continue;
             int n = 1 + r.nextInt(variants), turn = r.nextInt(4);
             int ox = -1, oy = 0, oz = -1;
             switch (name) {

@@ -18,8 +18,10 @@ import com.gtnewhorizons.angelica.dynamiclights.config.EntityLightConfig;
 import cpw.mods.fml.common.Optional;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import industries.angelic.mobrewindmm.common.SpawnTerrain;
 import industries.angelic.mobrewindmm.common.item.MMItems;
 import industries.angelic.mobrewindmm.config.LanternConfig;
+import industries.angelic.mobrewindmm.config.MobConfig;
 
 public final class EntityLantern extends EntityAmbientCreature {
 
@@ -114,11 +116,11 @@ public final class EntityLantern extends EntityAmbientCreature {
         int y = MathHelper.floor_double(boundingBox.minY);
         int x = MathHelper.floor_double(posX);
         int z = MathHelper.floor_double(posZ);
-        if (y < LanternConfig.minimumY || y < 1 || !habitat(worldObj.getBiomeGenForCoords(x, z))) return false;
+        if (MobConfig.recheckSpawnBiomes && !habitat(worldObj.getBiomeGenForCoords(x, z))) return false;
         Block below = worldObj.getBlock(x, y - 1, z);
         if (below != Blocks.grass && !below.isLeaves(worldObj, x, y - 1, z) && !below.isWood(worldObj, x, y - 1, z))
             return false;
-        return worldObj.getSavedLightValue(EnumSkyBlock.Block, x, y, z) == 0
+        return SpawnTerrain.surface(worldObj, x, y, z) && worldObj.getSavedLightValue(EnumSkyBlock.Block, x, y, z) == 0
             && worldObj.getBlockLightValue(x, y, z) <= rand.nextInt(8)
             && super.getCanSpawnHere();
     }

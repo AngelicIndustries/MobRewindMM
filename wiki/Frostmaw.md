@@ -74,7 +74,7 @@ setting heals living Frostmaws within 40 blocks of the respawn point. Crystal se
 
 The generator uses 25-chunk triangular spacing with eight chunks of separation. It reads the
 rotated entity offset and crystal state from the pinned spawn template through Dep Ensurer.
-The 1.7.10 terrain checks use snowy BiomeDictionary entries at Y 50 through 100, excluding oceans,
+The 1.7.10 terrain checks use open ground in snowy BiomeDictionary entries, excluding oceans,
 rivers, beaches, forests and conifers. The generator checks vanilla village candidates, nearby
 villages, villagers, bosses and clearance. A blocked site is skipped. Dimension data records
 successful placements even after the boss dies.

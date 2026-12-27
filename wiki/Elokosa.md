@@ -22,9 +22,9 @@ Summon a Howler for the whole pack, or use `/summon mobrewindmm.elokosa ~ ~ ~5` 
 
 ## Encounter
 
-The jungle monster spawn list rolls one Howler at weight 5. It checks daylight, Y >= 60, grass, logs
-or leaves underfoot, excludes villages and checks for nearby Howlers, animals and villagers. Each Howler creates
-three or four followers once. Peaceful removes the pack. Followers save the leader's UUID, search
+The jungle monster spawn list rolls one Howler at weight 5. It needs daytime and grass, logs
+or leaves underfoot. Tree cover is fine. It avoids cave roofs, villages and nearby Howlers, animals and villagers.
+Each Howler creates three or four followers once. Peaceful removes the pack. Followers save the leader's UUID, search
 within 32 blocks when separated and share its target. A despawning Howler takes nearby followers with it.
 
 | Form | Elokosa HP | Howler HP | Movement speed | Height |

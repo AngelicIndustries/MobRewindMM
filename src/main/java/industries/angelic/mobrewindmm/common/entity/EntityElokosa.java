@@ -27,8 +27,10 @@ import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.util.GeckoLibUtil;
 
 import industries.angelic.mobrewindmm.common.MMAchievements;
+import industries.angelic.mobrewindmm.common.SpawnTerrain;
 import industries.angelic.mobrewindmm.common.item.MoonPaw;
 import industries.angelic.mobrewindmm.config.ElokosaConfig;
+import industries.angelic.mobrewindmm.config.MobConfig;
 
 public class EntityElokosa extends EntityCreature implements IMob, GeoEntity {
 
@@ -164,14 +166,14 @@ public class EntityElokosa extends EntityCreature implements IMob, GeoEntity {
         if (!howler() || ElokosaConfig.spawnWeight <= 0) return false;
         int x = MathHelper.floor_double(posX), y = MathHelper.floor_double(boundingBox.minY),
             z = MathHelper.floor_double(posZ);
-        if (y < 60 || !day(worldObj)
-            || worldObj.difficultySetting == EnumDifficulty.PEACEFUL
-            || !habitat(worldObj.getBiomeGenForCoords(x, z))
+        if (!day(worldObj) || worldObj.difficultySetting == EnumDifficulty.PEACEFUL
+            || (MobConfig.recheckSpawnBiomes && !habitat(worldObj.getBiomeGenForCoords(x, z)))
             || worldObj.villageCollectionObj.findNearestVillage(x, y, z, 0) != null
             || !super.getCanSpawnHere()) return false;
         Block floor = worldObj.getBlock(x, y - 1, z);
         if (floor != Blocks.grass && !floor.isLeaves(worldObj, x, y - 1, z) && !floor.isWood(worldObj, x, y - 1, z))
             return false;
+        if (!SpawnTerrain.surface(worldObj, x, y, z)) return false;
         for (EntityLivingBase e : worldObj
             .getEntitiesWithinAABB(EntityLivingBase.class, boundingBox.expand(20, 10, 20))) {
             if (e != this && getDistanceSqToEntity(e) < 400

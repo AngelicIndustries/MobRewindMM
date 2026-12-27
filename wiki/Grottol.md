@@ -5,12 +5,13 @@ The second encounter in the [backport plan](Backport.md) follows
 
 ## Finding one
 
-Search dark Overworld caves at Y 16 or lower. Grottols spawn alone on stone or a block registered
-as `*:deepslate`. They need cover, zero block light, a clear space and no other Grottol within
-20 blocks. They use the monster cap and skip mushroom biomes. Below Y 8, natural spawns and
-spawn eggs use the darker skin even in worlds without deepslate blocks.
+Search dark Overworld caves at least 48 blocks below the local surface. Grottols spawn alone
+on stone or a block registered as `*:deepslate`. They need cover, zero block light, a clear space and no other Grottol within
+20 blocks. They use the monster cap and skip mushroom biomes. Natural spawns and eggs more than eight blocks
+deeper than the minimum use the darker skin. With a surface at Y 64, spawns start at Y 16
+and the dark skin appears below Y 8.
 
-The `grottol` section of `config/mobrewindmm/mobrewindmm.cfg` sets `maximumY` (16) and
+The `grottol` section of `config/mobrewindmm/mobrewindmm.cfg` sets `minimumDepth` (48) and
 `spawnWeight` (2). Set the weight to 0 and restart to disable natural spawning.
 For a quick look, use a spawn egg or summon either appearance.
 
@@ -71,7 +72,7 @@ stroke throws eight particles in front of the claws. Crystal sparkles last 13 ti
 
 ## Verification
 
-In isolated 1.7.10 clients, a Grottol spawned naturally at Y 12. At Y 5 the egg produced the
+A client test before the depth change found a natural Grottol at Y 12. At Y 5 the egg produced the
 deepslate skin and the captured item retained its original skin. A pink Grottol reloaded
 mid-burrow and finished digging on both sides. For this check, use a decimal Y coordinate
 such as `5.0` above a floor at Y 4. The 1.7.10 summon command places `5` at Y 5.5,
