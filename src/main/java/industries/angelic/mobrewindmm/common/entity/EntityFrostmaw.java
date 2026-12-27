@@ -50,6 +50,7 @@ public final class EntityFrostmaw extends EntityCreature implements IMob {
 
     private static final Action[] ACTIONS = Action.values();
     private static final int STATE = 20, AWAKE = 1, CRYSTAL = 2, LEFT = 4, ALWAYS = 8;
+    private static final int ENGAGED = 1 << 16;
     int idle, breathDelay, ballDelay, slamDelay, pressure;
     boolean followDodge, landing;
     float leap;
@@ -110,7 +111,7 @@ public final class EntityFrostmaw extends EntityCreature implements IMob {
         return height * 0.98F;
     }
 
-    // Synchronize ownership, stance, arm, action and tick in one watcher.
+    // Flags and action occupy the low byte, frame the next byte and combat status bit 16.
     private int state() {
         return dataWatcher.getWatchableObjectInt(STATE);
     }
@@ -121,6 +122,10 @@ public final class EntityFrostmaw extends EntityCreature implements IMob {
 
     public boolean awake() {
         return (state() & AWAKE) != 0;
+    }
+
+    public boolean engaged() {
+        return awake() && (state() & ENGAGED) != 0;
     }
 
     public boolean crystal() {
@@ -140,7 +145,7 @@ public final class EntityFrostmaw extends EntityCreature implements IMob {
     }
 
     public int frame() {
-        return state() >>> 8;
+        return state() >>> 8 & 255;
     }
 
     public Action action() {
@@ -148,7 +153,7 @@ public final class EntityFrostmaw extends EntityCreature implements IMob {
     }
 
     void pose(Action a, int tick) {
-        dataWatcher.updateObject(STATE, (state() & 15) | a.ordinal() << 4 | tick << 8);
+        dataWatcher.updateObject(STATE, (state() & (15 | ENGAGED)) | a.ordinal() << 4 | tick << 8);
     }
 
     void cue(String name, float volume, float pitch) {
@@ -248,6 +253,8 @@ public final class EntityFrostmaw extends EntityCreature implements IMob {
             return;
         }
         if (!isEntityAlive()) return;
+        // A Frostmaw can stay awake for a minute after losing its target.
+        flag(ENGAGED, getAttackTarget() != null);
         if (!awake() && ticksExisted % 118 == 1) cue("breath", 1.5F, 1.1F + rand.nextFloat() * 0.1F);
         if (awake() && ticksExisted % 16 == 5 && Math.hypot(posX - prevPosX, posZ - prevPosZ) > 0.05)
             cue("step", 3, 0.8F + rand.nextFloat() * 0.2F);

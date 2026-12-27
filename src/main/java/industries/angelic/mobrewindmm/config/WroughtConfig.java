@@ -17,7 +17,7 @@ public final class WroughtConfig {
     @Config.DefaultStringList({ "*=" + VANILLA_SWORDS })
     public static String[] backSwords = { "*=" + VANILLA_SWORDS };
 
-    @Config.Comment("Show the health bar for the nearest visible active Wroughtnaut.")
+    @Config.Comment("Show the Wroughtnaut health bar during combat.")
     @Config.DefaultBoolean(true)
     public static boolean bossBar = true;
     @Config.Comment("Play the Wroughtnaut theme during the encounter.")

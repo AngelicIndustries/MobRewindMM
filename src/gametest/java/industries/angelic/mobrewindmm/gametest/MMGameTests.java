@@ -7,12 +7,14 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityList;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EnumCreatureType;
+import net.minecraft.entity.passive.EntityCow;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.DamageSource;
 import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraftforge.common.MinecraftForge;
@@ -33,6 +35,7 @@ import industries.angelic.behavioral.gametest.TestContext;
 import industries.angelic.depensurer.api.DepEnsurerAPI;
 import industries.angelic.mobrewindmm.common.entity.EntityElokosa;
 import industries.angelic.mobrewindmm.common.entity.EntityElokosaHowler;
+import industries.angelic.mobrewindmm.common.entity.EntityFrostmaw;
 import industries.angelic.mobrewindmm.common.savanna.MMSolarGameTests;
 import industries.angelic.mobrewindmm.common.savanna.MMStructureGameTests;
 import industries.angelic.mobrewindmm.common.savanna.Umvuthana;
@@ -60,6 +63,7 @@ public final class MMGameTests {
     @GameTest(description = "The modern jar supplies resources without loading as a mod")
     public static void resourceSource(TestContext t) throws IOException {
         for (String entry : new String[] { "textures/entity/mmlantern.png", "textures/particle/glow.png",
+            "textures/gui/boss_bar/umvuthi_bar_base.png", "textures/gui/boss_bar/umvuthi_bar_overlay.png",
             "geo/elokosa.geo.json", "structures/umvuthana/umvuthi_throne.nbt" }) {
             String prefix = entry.startsWith("structures/") ? "data/" : "assets/";
             try (InputStream stream = DepEnsurerAPI.open("mobrewindmm", "mm182", prefix + "mowziesmobs/" + entry)) {
@@ -67,6 +71,26 @@ public final class MMGameTests {
             }
         }
         t.sequence()
+            .succeed();
+    }
+
+    @GameTest(description = "Frostmaw combat ends before sleep and leaves the wake animation intact")
+    public static void frostmawCombat(TestContext t) {
+        EntityFrostmaw boss = t.spawn(EntityFrostmaw::new, 0, 0);
+        EntityCow target = t.spawnVanilla(EntityCow::new, 0, 5);
+        boss.attackEntityFrom(DamageSource.causeMobDamage(target), 1);
+        t.sequence()
+            .waitTicks(5)
+            .then(() -> {
+                t.check(boss.engaged(), "missing combat flag");
+                t.check(boss.frame() > 0 && boss.frame() < 10, "combat flag changed the animation tick");
+                target.setDead();
+            })
+            .waitTicks(5)
+            .then(
+                () -> {
+                    t.check(boss.awake() && !boss.engaged(), "awake Frostmaw still in combat after losing its target");
+                })
             .succeed();
     }
 

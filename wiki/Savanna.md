@@ -59,7 +59,7 @@ To disable this interaction, set `B:solarBeamQuicksilver=false` under `compatibi
 
 ## The fight and the Sol Visage
 
-Umvuthi's battle theme starts when he has a target. Trading leaves the music alone.
+Umvuthi's [health bar and theme](Home.md#boss-fights) appear only in combat. Trading leaves both off.
 
 Umvuthi has 150 health and stays on his throne. Watch the ground for Sunstrike, expect Solar Flare
 at close range and watch for guards. After 45 accumulated damage he can call Cranes. Break their

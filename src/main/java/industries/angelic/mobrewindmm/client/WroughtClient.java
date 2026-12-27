@@ -18,6 +18,7 @@ import com.bobmowzie.mowziesmobs.server.item.ItemHandler;
 import cpw.mods.fml.client.registry.RenderingRegistry;
 import industries.angelic.mobrewindmm.MobRewindMM;
 import industries.angelic.mobrewindmm.common.wrought.AxeAttack;
+import industries.angelic.mobrewindmm.common.wrought.Wrought;
 
 public final class WroughtClient extends RenderLiving {
 
@@ -33,7 +34,7 @@ public final class WroughtClient extends RenderLiving {
         MinecraftForgeClient.registerItemRenderer(ItemHandler.INSTANCE.wrought_axe, new WroughtAxe());
         RenderingRegistry.registerEntityRenderingHandler(EntityWroughtnaut.class, new WroughtClient());
         RenderingRegistry.registerEntityRenderingHandler(AxeAttack.class, new Debris());
-        FrostEffects.wrought = entity -> entity instanceof EntityWroughtnaut boss && boss.isActive();
+        FrostEffects.wrought = entity -> entity instanceof EntityWroughtnaut boss && Wrought.engaged(boss);
     }
 
     private WroughtClient() {

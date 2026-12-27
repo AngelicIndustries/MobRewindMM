@@ -2,7 +2,6 @@ package industries.angelic.mobrewindmm.client;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.boss.BossStatus;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 
@@ -172,8 +171,7 @@ public final class RenderGrove extends GeoEntityRenderer<Umvuthana> {
         String clip = a.clip;
         boolean loop = a == Act.IDLE;
         double ticks = (loop ? e.ticksExisted : e.frame()) + partial;
-        if (e instanceof Umvuthi boss) {
-            if (boss.isEntityAlive()) BossStatus.setBossStatus(boss, false);
+        if (e instanceof Umvuthi) {
             if (loop) clip = "idle";
             if (a == Act.GUARDS || a == Act.CRANES) ticks %= 17;
         } else {

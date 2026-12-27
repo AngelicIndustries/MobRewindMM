@@ -13,6 +13,13 @@ content to Forge 1.7.10. [Mob Rewind](https://github.com/AngelicIndustries/MobRe
 * [Ferrous Wroughtnaut](Backport.md#ferrous-wroughtnaut) covers the optional legacy boss and gear upgrades.
 * [Integration](Integration.md) covers Behavioral, Dep Ensurer, the original 1.7.10 mod and the build.
 
+## Boss fights
+
+The health bar and music start when you have line of sight to a fighting Frostmaw,
+Wroughtnaut or Umvuthi within 50 blocks. Once the fight starts, turning away or taking
+cover keeps both active. Leaving range gives you three seconds to return. Losing the
+target in range, death or unloading the boss ends the encounter.
+
 ## Pack spawners
 
 Use the [spawning category](Integration.md#spawn-biome-lists) to add biomes or set a strict

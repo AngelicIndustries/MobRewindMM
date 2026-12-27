@@ -44,6 +44,7 @@ public final class Wrought {
     }
 
     public static final int POSE = 27;
+    private static final int ENGAGED = 1 << 16;
     public static final Animation SECOND = Animation.create(36), THIRD = Animation.create(59);
     private static final Animation[] ACTIONS = { NO_ANIMATION, ACTIVATE_ANIMATION, DEACTIVATE_ANIMATION,
         ATTACK_ANIMATION, SECOND, THIRD, VERTICAL_ATTACK_ANIMATION, STOMP_ATTACK_ANIMATION, HURT_ANIMATION,
@@ -130,13 +131,18 @@ public final class Wrought {
         start(b, b.isEntityAlive() ? HURT_ANIMATION : DIE_ANIMATION);
     }
 
+    public static boolean engaged(EntityWroughtnaut b) {
+        return b.isActive() && (b.getDataWatcher()
+            .getWatchableObjectInt(POSE) & ENGAGED) != 0;
+    }
+
     public static void tick(EntityWroughtnaut b) {
         if (b.worldObj.isRemote) {
             int pose = b.getDataWatcher()
                 .getWatchableObjectInt(POSE);
             b.swingDirection = (pose & 128) != 0;
             b.setAnimation(ACTIONS[pose & 127]);
-            b.setAnimationTick(pose >>> 8);
+            b.setAnimationTick(pose >>> 8 & 255);
         } else {
             if (!b.isEntityAlive()) {
                 b.setAnimation(DIE_ANIMATION);
@@ -149,8 +155,10 @@ public final class Wrought {
                 if (!b.isActive() && WroughtConfig.healsOutOfBattle && b.getHealth() < b.getMaxHealth()) b.heal(.3F);
             }
             int code = code(b.getAnimation());
+            int pose = code | (b.swingDirection ? 128 : 0) | (code == 0 ? 0 : b.getAnimationTick() << 8);
+            if (b.getAttackTarget() != null) pose |= ENGAGED;
             b.getDataWatcher()
-                .updateObject(POSE, code | (b.swingDirection ? 128 : 0) | (code == 0 ? 0 : b.getAnimationTick() << 8));
+                .updateObject(POSE, pose);
         }
         b.active = b.isActive();
         if (!b.active) {

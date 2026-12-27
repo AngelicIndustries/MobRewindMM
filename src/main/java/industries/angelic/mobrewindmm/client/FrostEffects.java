@@ -33,17 +33,33 @@ import industries.angelic.mobrewindmm.config.WroughtConfig;
 
 public final class FrostEffects extends Render {
 
-    private static final ResourceLocation BAR = texture("gui/boss_bar/frostmaw_bar_base");
-    private static final ResourceLocation FRAME = texture("gui/boss_bar/frostmaw_bar_overlay");
+    private enum Boss {
+
+        FROSTMAW("frostmaw", 10, 32),
+        WROUGHTNAUT("wroughtnaut", 4, 8),
+        UMVUTHI("umvuthi", 4, 8);
+
+        final ResourceLocation bar, frame;
+        final String cue;
+        final int height, sheet;
+
+        Boss(String name, int height, int sheet) {
+            bar = texture("gui/boss_bar/" + name + "_bar_base");
+            frame = texture("gui/boss_bar/" + name + "_bar_overlay");
+            cue = name + ".theme";
+            this.height = height;
+            this.sheet = sheet;
+        }
+    }
+
     private static final ResourceLocation ICON = texture("mob_effect/frozen");
     private static final ResourceLocation ICE = texture("entity/frozen");
-    private static final ResourceLocation IRON_BAR = texture("gui/boss_bar/wroughtnaut_bar_base");
-    private static final ResourceLocation IRON_FRAME = texture("gui/boss_bar/wroughtnaut_bar_overlay");
     static Predicate<EntityLivingBase> wrought = e -> false;
     private static final int BOSS_GRACE_TICKS = 60;
     private EntityLivingBase boss;
-    private int unseenTicks;
-    private boolean iron, showBar;
+    private int rangeGraceTicks;
+    private Boss encounter;
+    private boolean showBar;
     private Loop theme;
     private ISound background;
 
@@ -124,9 +140,9 @@ public final class FrostEffects extends Render {
         else background = event.result;
     }
 
-    private static boolean active(EntityLivingBase candidate) {
+    private static boolean engaged(EntityLivingBase candidate) {
         if (!candidate.isEntityAlive()) return false;
-        if (candidate instanceof EntityFrostmaw frost) return frost.awake();
+        if (candidate instanceof EntityFrostmaw frost) return frost.engaged();
         if (candidate instanceof Umvuthi chief) return chief.hostile();
         return wrought.test(candidate);
     }
@@ -134,17 +150,20 @@ public final class FrostEffects extends Render {
     private EntityLivingBase selectBoss(Minecraft mc) {
         if (mc.theWorld == null || mc.thePlayer == null || !mc.thePlayer.isEntityAlive()) return null;
         double rangeSq = 50 * 50;
-        if (boss != null && mc.theWorld.getEntityByID(boss.getEntityId()) == boss && active(boss)) {
-            if (boss.getDistanceSqToEntity(mc.thePlayer) < rangeSq && mc.thePlayer.canEntityBeSeen(boss)) {
-                unseenTicks = 0;
+        // Line of sight is only needed to acquire a boss.
+        if (boss != null && mc.theWorld.getEntityByID(boss.getEntityId()) == boss && boss.isEntityAlive()) {
+            boolean inRange = boss.getDistanceSqToEntity(mc.thePlayer) < rangeSq;
+            if (inRange && engaged(boss)) {
+                rangeGraceTicks = 0;
                 return boss;
             }
-            if (++unseenTicks <= BOSS_GRACE_TICKS) return boss;
+            // On return, the server can take a few ticks to reacquire a target and sync it.
+            if ((!inRange || rangeGraceTicks > 0) && ++rangeGraceTicks <= BOSS_GRACE_TICKS) return boss;
         }
-        unseenTicks = 0;
+        rangeGraceTicks = 0;
         EntityLivingBase nearest = null;
         for (Object object : mc.theWorld.loadedEntityList) {
-            if (!(object instanceof EntityLivingBase candidate) || !active(candidate)) continue;
+            if (!(object instanceof EntityLivingBase candidate) || !engaged(candidate)) continue;
             double distance = candidate.getDistanceSqToEntity(mc.thePlayer);
             if (distance < rangeSq && mc.thePlayer.canEntityBeSeen(candidate)) {
                 rangeSq = distance;
@@ -159,13 +178,13 @@ public final class FrostEffects extends Render {
         if (event.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getMinecraft();
         boss = selectBoss(mc);
-        // Umvuthi already uses the vanilla boss bar in RenderGrove.
-        boolean chief = boss instanceof Umvuthi;
-        iron = boss != null && !chief && !(boss instanceof EntityFrostmaw);
-        showBar = iron ? WroughtConfig.bossBar : boss instanceof EntityFrostmaw && FrostmawConfig.hasBossBar;
-        boolean play = boss != null && (!iron || WroughtConfig.music);
-        String cue = chief ? "umvuthi.theme" : iron ? "wroughtnaut.theme" : "frostmaw.theme";
-        if (theme != null && (!play || !cue.equals(
+        encounter = boss == null ? null
+            : boss instanceof Umvuthi ? Boss.UMVUTHI
+                : boss instanceof EntityFrostmaw ? Boss.FROSTMAW : Boss.WROUGHTNAUT;
+        showBar = encounter == Boss.UMVUTHI || encounter == Boss.FROSTMAW && FrostmawConfig.hasBossBar
+            || encounter == Boss.WROUGHTNAUT && WroughtConfig.bossBar;
+        boolean play = encounter != null && (encounter != Boss.WROUGHTNAUT || WroughtConfig.music);
+        if (theme != null && (!play || !encounter.cue.equals(
             theme.getPositionedSoundLocation()
                 .getResourcePath())
             || theme.source != mc.thePlayer
@@ -181,7 +200,7 @@ public final class FrostEffects extends Render {
                     .stopSound(background);
                 background = null;
             }
-            theme = new Loop(mc.thePlayer, cue);
+            theme = new Loop(mc.thePlayer, encounter.cue);
             mc.getSoundHandler()
                 .playSound(theme);
         }
@@ -194,7 +213,7 @@ public final class FrostEffects extends Render {
         if (mc.thePlayer == null || mc.gameSettings.hideGUI) return;
         int width = event.resolution.getScaledWidth();
         boolean frozen = FrostEvents.ownFreeze(mc.thePlayer);
-        if (!frozen && (!showBar)) return;
+        if (!frozen && !showBar) return;
         GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_CURRENT_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_TEXTURE_BIT);
         try {
             GL11.glEnable(GL11.GL_BLEND);
@@ -206,10 +225,10 @@ public final class FrostEffects extends Render {
                 Gui.func_146110_a(width - 22, 4, 0, 0, 18, 18, 18, 18);
             }
             if (!showBar) return;
-            int x = width / 2 - 91, y = 14;
-            int h = iron ? 4 : 10, sheet = iron ? 8 : 32;
+            int x = width / 2 - 91, y = encounter == Boss.FROSTMAW ? 14 : 17;
+            int h = encounter.height, sheet = encounter.sheet;
             mc.getTextureManager()
-                .bindTexture(iron ? IRON_BAR : BAR);
+                .bindTexture(encounter.bar);
             Gui.func_146110_a(x, y, 0, 0, 182, h, 256, sheet);
             Gui.func_146110_a(
                 x,
@@ -221,8 +240,8 @@ public final class FrostEffects extends Render {
                 256,
                 sheet);
             mc.getTextureManager()
-                .bindTexture(iron ? IRON_FRAME : FRAME);
-            if (iron) Gui.func_146110_a(x - 5, y - 6, 0, 0, 192, 16, 256, 16);
+                .bindTexture(encounter.frame);
+            if (encounter != Boss.FROSTMAW) Gui.func_146110_a(x - 5, y - 6, 0, 0, 192, 16, 256, 16);
             else Gui.func_146110_a(x - 3, y - 3, 0, 0, 256, 32, 256, 32);
             String name = boss.getCommandSenderName();
             mc.fontRenderer.drawStringWithShadow(name, (width - mc.fontRenderer.getStringWidth(name)) / 2, 3, 0xffffff);
