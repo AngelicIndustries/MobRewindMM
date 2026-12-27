@@ -65,9 +65,6 @@ public final class NagaFang extends Item {
         result.setTagInfo("CustomPotionEffects", effects);
         result.getTagCompound()
             .setBoolean("MMNaga", true);
-        String name = ItemPotion.isSplash(metadata) ? "item.mobrewindmm.naga_splash.name"
-            : "item.mobrewindmm.naga_potion.name";
-        result.setStackDisplayName(StatCollector.translateToLocal(name));
         return result;
     }
 
