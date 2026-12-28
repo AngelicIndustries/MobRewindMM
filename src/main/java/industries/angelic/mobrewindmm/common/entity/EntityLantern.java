@@ -18,6 +18,7 @@ import com.gtnewhorizons.angelica.dynamiclights.config.EntityLightConfig;
 import cpw.mods.fml.common.Optional;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import industries.angelic.mobrewindmm.SpawnRules;
 import industries.angelic.mobrewindmm.common.Habitats;
 import industries.angelic.mobrewindmm.common.SpawnTerrain;
 import industries.angelic.mobrewindmm.common.item.MMItems;
@@ -113,6 +114,7 @@ public final class EntityLantern extends EntityAmbientCreature {
 
     @Override
     public boolean getCanSpawnHere() {
+        if (!SpawnRules.builtin(getClass())) return SpawnRules.accepts(this);
         if (LanternConfig.spawnWeight <= 0 || worldObj.provider.dimensionId != 0) return false;
         int y = MathHelper.floor_double(boundingBox.minY);
         int x = MathHelper.floor_double(posX);

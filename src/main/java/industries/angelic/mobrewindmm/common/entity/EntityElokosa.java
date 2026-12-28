@@ -26,6 +26,7 @@ import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.util.GeckoLibUtil;
 
+import industries.angelic.mobrewindmm.SpawnRules;
 import industries.angelic.mobrewindmm.common.Habitats;
 import industries.angelic.mobrewindmm.common.MMAchievements;
 import industries.angelic.mobrewindmm.common.SpawnTerrain;
@@ -164,6 +165,7 @@ public class EntityElokosa extends EntityCreature implements IMob, GeoEntity {
 
     @Override
     public boolean getCanSpawnHere() {
+        if (!SpawnRules.builtin(getClass())) return SpawnRules.accepts(this);
         if (!howler() || ElokosaConfig.spawnWeight <= 0) return false;
         int x = MathHelper.floor_double(posX), y = MathHelper.floor_double(boundingBox.minY),
             z = MathHelper.floor_double(posZ);

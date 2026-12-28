@@ -134,6 +134,39 @@ reach Forge. The scanner test alone does not verify launch.
    Behavioral's movement-driven gait during preInit.
    Test server damage and client status 2, then inspect gait and final pivots for 300 ticks after the hit.
 
+## Spawn modes
+
+With the shared Behavioral spawn API, edit `config/mobrewindmm/spawning.cfg` and restart.
+The sections are `grottol`, `lantern`, `naga`, `elokosa_howler` and `umvuthana_raptor`.
+Each defaults to `builtin`, with inclusive `minY=0` and `maxY=-1` (unbounded). The height is
+the proposed spawn position before the Naga lifts off. Built-in rules such as Grottol
+minimum depth still apply. Use `disabled` to turn off natural spawning for a species.
+
+For example, to put Grottols under an external spawner's control, keep `mobs.grottol=true`
+in `mobrewindmm.cfg` and set the Grottol section of `spawning.cfg` as follows.
+
+```text
+spawning {
+    grottol {
+        S:mode=external
+    }
+}
+```
+
+MM skips its own Grottol registration. Built-in weight, Y range, dimension, biome, floor,
+light, depth and spacing checks no longer apply. The mob still needs space to fit. Choose
+one external spawner and give it an entry. The following examples use Overworld caves as a
+starting point. Add any further habitat restrictions in that spawner.
+
+* RiftFlux 1.5.5B, in the `mobspawning` whitelist in `config/riftflux.cfg`, for the Overworld at Y 5-40, use
+  `mobrewindmm.grottol|12|1|0|||||5|40`.
+* In a biome group in the Angelic JAS fork's `Roster.json`, use
+  `"mobrewindmm.grottol": "12 1 under y=5-40 moon=full_moon,new_moon weather=clear,rain"`.
+  Remove the last two tokens to allow all phases and weather.
+
+These settings leave Groves, Frostmaw sites and Wrought Chambers alone. Older Behavioral
+builds without the spawn API retain the original rules.
+
 ## Spawn biome lists
 
 Edit `spawning` in `config/mobrewindmm/mobrewindmm.cfg` and restart. Custom lists require

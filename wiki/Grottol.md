@@ -12,7 +12,8 @@ deeper than the minimum use the darker skin. With a surface at Y 64, spawns star
 and the dark skin appears below Y 8.
 
 The `grottol` section of `config/mobrewindmm/mobrewindmm.cfg` sets `minimumDepth` (48) and
-`spawnWeight` (2). Set the weight to 0 and restart to disable natural spawning.
+`spawnWeight` (2). Set the weight to 0 and restart to disable built-in spawning.
+[External mode](Integration.md#spawn-modes) delegates spawning to JAS or RiftFlux even at weight 0.
 For a quick look, use a spawn egg or summon either appearance.
 
 ```text

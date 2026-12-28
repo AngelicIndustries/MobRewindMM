@@ -22,6 +22,9 @@ target in range, death or unloading the boss ends the encounter.
 
 ## Pack spawners
 
+To hand one species to a pack spawner or limit its spawn height, see
+[spawn modes](Integration.md#spawn-modes). The following settings apply to built-in spawning.
+
 Use the [spawning category](Integration.md#spawn-biome-lists) to add biomes or set a strict
 whitelist for each mob, patrol or generated site. No external spawner is required.
 

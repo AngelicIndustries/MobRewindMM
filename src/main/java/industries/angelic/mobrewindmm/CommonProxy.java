@@ -119,16 +119,17 @@ public class CommonProxy {
     public void paw(int caster, int phase) {}
 
     public void postInit() {
+        SpawnRules.load();
         MMItems.recipes();
         Savanna.postInit();
         for (BiomeGenBase biome : BiomeGenBase.getBiomeGenArray()) {
-            if (ElokosaConfig.spawnWeight > 0 && Habitats.ELOKOSA.test(biome)) EntityRegistry
+            if (ElokosaConfig.spawnWeight > 0 && Habitats.ELOKOSA.test(biome)) SpawnRules
                 .addSpawn(EntityElokosaHowler.class, ElokosaConfig.spawnWeight, 1, 1, EnumCreatureType.monster, biome);
-            if (NagaConfig.spawnWeight > 0 && Habitats.NAGA.test(biome)) EntityRegistry
-                .addSpawn(EntityNaga.class, NagaConfig.spawnWeight, 1, 2, EnumCreatureType.monster, biome);
-            if (LanternConfig.spawnWeight > 0 && Habitats.LANTERN.test(biome)) EntityRegistry
+            if (NagaConfig.spawnWeight > 0 && Habitats.NAGA.test(biome))
+                SpawnRules.addSpawn(EntityNaga.class, NagaConfig.spawnWeight, 1, 2, EnumCreatureType.monster, biome);
+            if (LanternConfig.spawnWeight > 0 && Habitats.LANTERN.test(biome)) SpawnRules
                 .addSpawn(EntityLantern.class, LanternConfig.spawnWeight, 2, 4, EnumCreatureType.ambient, biome);
-            if (GrottolConfig.spawnWeight > 0 && Habitats.GROTTOL.test(biome)) EntityRegistry
+            if (GrottolConfig.spawnWeight > 0 && Habitats.GROTTOL.test(biome)) SpawnRules
                 .addSpawn(EntityGrottol.class, GrottolConfig.spawnWeight, 1, 1, EnumCreatureType.monster, biome);
         }
         DisabledMobs.install();

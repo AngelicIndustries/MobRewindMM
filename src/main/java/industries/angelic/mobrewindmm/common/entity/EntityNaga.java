@@ -26,6 +26,7 @@ import net.minecraftforge.event.ForgeEventFactory;
 import cpw.mods.fml.common.eventhandler.Event.Result;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import industries.angelic.mobrewindmm.SpawnRules;
 import industries.angelic.mobrewindmm.client.NagaEffects;
 import industries.angelic.mobrewindmm.common.Habitats;
 import industries.angelic.mobrewindmm.common.MMAchievements;
@@ -405,6 +406,7 @@ public final class EntityNaga extends EntityCreature implements IMob {
 
     @Override
     public boolean getCanSpawnHere() {
+        if (!SpawnRules.builtin(getClass())) return SpawnRules.accepts(this);
         if (lifted) return super.getCanSpawnHere();
         int x = MathHelper.floor_double(posX), y = MathHelper.floor_double(posY), z = MathHelper.floor_double(posZ);
         if (NagaConfig.spawnWeight <= 0 || worldObj.provider.dimensionId != 0

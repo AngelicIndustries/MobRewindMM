@@ -28,6 +28,7 @@ import com.gtnewhorizons.angelica.dynamiclights.config.EntityLightConfig;
 import cpw.mods.fml.common.Optional;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import industries.angelic.mobrewindmm.SpawnRules;
 import industries.angelic.mobrewindmm.common.DeathDrop;
 import industries.angelic.mobrewindmm.common.Habitats;
 import industries.angelic.mobrewindmm.common.SpawnTerrain;
@@ -315,6 +316,7 @@ public class Umvuthana extends EntityCreature implements GeoEntity, IMob {
 
     @Override
     public boolean getCanSpawnHere() {
+        if (!SpawnRules.builtin(getClass())) return SpawnRules.accepts(this);
         if (!(this instanceof Raptor) || !Savanna.patrols() || worldObj.difficultySetting == EnumDifficulty.PEACEFUL)
             return false;
         int x = MathHelper.floor_double(posX), z = MathHelper.floor_double(posZ),

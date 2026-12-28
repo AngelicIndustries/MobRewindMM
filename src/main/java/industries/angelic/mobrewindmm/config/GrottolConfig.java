@@ -8,7 +8,7 @@ import industries.angelic.mobrewindmm.MobRewindMM;
 @Config.Sync
 public final class GrottolConfig {
 
-    @Config.Comment("Natural Grottol spawn weight in caves. Set to 0 to disable natural spawning.")
+    @Config.Comment("Natural Grottol spawn weight in caves. Set to 0 to disable built-in spawning.")
     @Config.DefaultInt(2)
     @Config.RangeInt(min = 0, max = 1000)
     @Config.RequiresMcRestart

@@ -8,7 +8,7 @@ import industries.angelic.mobrewindmm.MobRewindMM;
 @Config.Sync
 public final class ElokosaConfig {
 
-    @Config.Comment("Daytime jungle pack spawn weight. Zero disables natural packs.")
+    @Config.Comment("Daytime jungle pack spawn weight. Zero disables built-in packs.")
     @Config.DefaultInt(5)
     @Config.RangeInt(min = 0, max = 1000)
     @Config.RequiresMcRestart

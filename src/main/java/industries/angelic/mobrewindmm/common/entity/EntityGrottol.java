@@ -28,6 +28,7 @@ import net.minecraftforge.common.ForgeHooks;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import industries.angelic.mobrewindmm.SpawnRules;
 import industries.angelic.mobrewindmm.client.GrottolMusic;
 import industries.angelic.mobrewindmm.client.GrottolSparkle;
 import industries.angelic.mobrewindmm.common.DeathDrop;
@@ -153,6 +154,7 @@ public final class EntityGrottol extends EntityCreature implements IMob {
 
     @Override
     public boolean getCanSpawnHere() {
+        if (!SpawnRules.builtin(getClass())) return SpawnRules.accepts(this);
         if (GrottolConfig.spawnWeight == 0 || worldObj.provider.dimensionId != 0
             || worldObj.difficultySetting == EnumDifficulty.PEACEFUL) return false;
         int x = MathHelper.floor_double(posX), y = MathHelper.floor_double(boundingBox.minY),

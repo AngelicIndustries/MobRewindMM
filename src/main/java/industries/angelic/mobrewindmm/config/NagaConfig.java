@@ -8,7 +8,7 @@ import industries.angelic.mobrewindmm.MobRewindMM;
 @Config.Sync
 public final class NagaConfig {
 
-    @Config.Comment("Spawn weight on rocky shores. Zero disables natural Naga spawns.")
+    @Config.Comment("Spawn weight on rocky shores. Zero disables built-in Naga spawns.")
     @Config.DefaultInt(20)
     @Config.RangeInt(min = 0, max = 1000)
     @Config.RequiresMcRestart
