@@ -119,6 +119,12 @@ Edit the same `savanna` section as the Barakoa switch. Restart after changing sp
 | `groves` | true | Generate new groves independently of patrols. |
 | `groveSpacing` | 25 | Side length of each candidate region in chunks, from 5 to 4096. Smaller regions give more attempts. |
 | `groveSeparation` | 8 | Gap in chunks between potential sites, from 4 to 4095. Capped at spacing minus one. |
+| `groveTryAllRotations` | true | Try all four throne directions before rejecting a grove. The seeded direction wins ties. |
+| `groveTerrainAdaptation` | true | Allow small changes to the firepit and throne elevation and surrounding natural ground. |
+| `groveMaxCut` | 2 | Maximum number of surface blocks to remove per column. Zero disables cutting. |
+| `groveMaxFill` | 2 | Maximum number of blocks to add per column. Zero disables filling. |
+| `groveMaxVerticalAdjustment` | 2 | Maximum distance in blocks to raise or lower the firepit and throne from their original heights. |
+| `groveTerrainBlendRadius` | 3 | Distance in blocks to taper changes into nearby terrain. Zero disables blending. |
 | `patrols` | AUTO | Enable modern patrols when legacy MM is absent or Barakoa are disabled. ON and OFF override AUTO. |
 | `patrolWeight` | 5 | Savanna monster spawn weight. Zero disables natural patrols. |
 | `goldBlocks` | 7 | First blessing price on each boss. |
@@ -133,8 +139,15 @@ Use the regular Umvuthana egg for one merchant.
 
 Set [grove biomes](Integration.md#spawn-biome-lists) in `spawning.groveBiomes`.
 Each region gets one candidate using triangular placement and salt 23311138.
-Only new chunks use changed settings. Flowers and double plants can be cleared during
-placement. The site must have dry, fairly level ground clear of villages.
+Explore new chunks to test changes. Previously rejected sites are not retried.
+The site must have dry ground clear of villages. Flowers and double plants can be cleared during
+placement. The generator tries the seeded direction first and prefers layouts that move fewer blocks.
+It checks the actual template columns and requires a firepit, a throne and at least one platform
+before changing the ground. Grading is limited to ordinary grass, dirt and stone. Set both
+`groveMaxCut` and `groveMaxFill` to zero to keep height adjustments without grading.
+Set `groveTerrainAdaptation=false` to disable height adjustments and grading together.
+Rotation retries are independent.
+
 Placement waits for a player within six chunks, populated
 terrain in a five-by-five chunk area and a difficulty above Peaceful. The site records its location
 to avoid respawning the boss or refilling chests. Placement attempts five to nine residents.

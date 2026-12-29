@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,12 +32,37 @@ import industries.angelic.mobrewindmm.common.ClawedLog;
 
 final class GrovePiece {
 
-    private static final Map<String, NBTTagCompound> TEMPLATES = new HashMap<>();
+    private static final Map<String, Template> TEMPLATES = new HashMap<>();
     private static final int[] STAIR = { 2, 1, 3, 0 }, WALL = { 3, 4, 2, 5 }, TRAP = { 1, 2, 0, 3 };
     private static JsonObject loot;
     final String name;
     private final NBTTagList palette, blocks;
+    private final int[][] bottom;
     private final int x, y, z, turn, minX, minZ, maxX, maxZ, height;
+
+    // Template bounds also contain untouched corners. Explicit air and marker writes still count.
+    private static final class Template {
+
+        final NBTTagList palette, blocks;
+        final int[][] bottom;
+        final int height;
+
+        Template(String name) {
+            NBTTagCompound data = load(name);
+            palette = data.getTagList("palette", 10);
+            blocks = data.getTagList("blocks", 10);
+            NBTTagList size = data.getTagList("size", 3);
+            height = num(size, 1);
+            bottom = new int[num(size, 0)][num(size, 2)];
+            for (int[] row : bottom) Arrays.fill(row, -1);
+            for (int i = 0; i < blocks.tagCount(); i++) {
+                NBTTagList pos = blocks.getCompoundTagAt(i)
+                    .getTagList("pos", 3);
+                int x = num(pos, 0), y = num(pos, 1), z = num(pos, 2);
+                if (bottom[x][z] < 0 || y < bottom[x][z]) bottom[x][z] = y;
+            }
+        }
+    }
 
     private static InputStream open(String path) throws IOException {
         return DepEnsurerAPI.open("mobrewindmm", "mm182", "data/mowziesmobs/" + path);
@@ -70,12 +96,12 @@ final class GrovePiece {
         x = px + dx(ox, oz, turn);
         y = py + oy;
         z = pz + dz(ox, oz, turn);
-        NBTTagCompound data = TEMPLATES.computeIfAbsent(name, GrovePiece::load);
-        palette = data.getTagList("palette", 10);
-        blocks = data.getTagList("blocks", 10);
-        NBTTagList size = data.getTagList("size", 3);
-        int w = num(size, 0) - 1, d = num(size, 2) - 1;
-        height = num(size, 1);
+        Template template = TEMPLATES.computeIfAbsent(name, Template::new);
+        palette = template.palette;
+        blocks = template.blocks;
+        bottom = template.bottom;
+        height = template.height;
+        int w = bottom.length - 1, d = bottom[0].length - 1;
         int endX = x + dx(w, d, turn), endZ = z + dz(w, d, turn);
         minX = Math.min(x, endX);
         minZ = Math.min(z, endZ);
@@ -94,14 +120,38 @@ final class GrovePiece {
         return clear(w);
     }
 
+    boolean contains(int bx, int bz) {
+        return bx >= minX && bx <= maxX && bz >= minZ && bz <= maxZ;
+    }
+
+    private int bottomAt(int bx, int bz) {
+        return bottom[dx(bx - x, bz - z, -turn)][dz(bx - x, bz - z, -turn)];
+    }
+
     boolean clear(World w) {
+        return clear(w, null);
+    }
+
+    boolean clear(World w, GroveTerrain terrain) {
         if (y < 0 || y + height >= w.getHeight()) return false;
         for (int bx = minX; bx <= maxX; bx++) for (int bz = minZ; bz <= maxZ; bz++) {
+            int low = bottomAt(bx, bz);
+            if (low < 0) continue;
             int floor = Grove.ground(w, bx, bz);
-            if (floor < 0 || Math.abs(floor - y) > 6) return false;
+            if (floor < 0) return false;
+            if (terrain == null || low > 2) {
+                if (Math.abs(floor - y) > 6) return false;
+            } else {
+                // Stone firepit blocks need ground underneath. The throne has its own descending posts.
+                boolean firepit = name.equals("firepit");
+                int min = firepit ? y + low - 1 : y - 6;
+                int max = firepit ? y + 4 : y + 6;
+                if (!terrain.fit(w, bx, bz, floor, min, max)) return false;
+            }
             for (int by = Math.min(floor, y); by <= y + height; by++) {
                 Block b = w.getBlock(bx, by, bz);
-                if (b.hasTileEntity(w.getBlockMetadata(bx, by, bz))) return false;
+                if (b.getMaterial()
+                    .isLiquid() || b.hasTileEntity(w.getBlockMetadata(bx, by, bz))) return false;
                 if (b != Blocks.air && b != Blocks.grass
                     && b != Blocks.dirt
                     && b != Blocks.stone
@@ -117,19 +167,21 @@ final class GrovePiece {
         return true;
     }
 
-    private static boolean wildflower(Block b) {
+    static boolean wildflower(Block b) {
         return b == Blocks.yellow_flower || b == Blocks.red_flower || b == Blocks.double_plant;
+    }
+
+    static void clearPlant(World w, int x, int y, int z) {
+        Block b = w.getBlock(x, y, z);
+        if (b != Blocks.tallgrass && !wildflower(b)) return;
+        if (b == Blocks.double_plant && w.getBlock(x, y + 1, z) == b) w.setBlock(x, y + 1, z, Blocks.air, 0, 2);
+        w.setBlock(x, y, z, Blocks.air, 0, 2);
     }
 
     void place(World w, Random r) {
         // Template writes skip neighbor updates. Clear both halves before replacing their support.
         for (int bx = minX; bx <= maxX; bx++) for (int bz = minZ; bz <= maxZ; bz++) {
-            int by = Grove.ground(w, bx, bz) + 1;
-            Block flower = w.getBlock(bx, by, bz);
-            if (!wildflower(flower)) continue;
-            if (flower == Blocks.double_plant && w.getBlock(bx, by + 1, bz) == flower)
-                w.setBlock(bx, by + 1, bz, Blocks.air, 0, 2);
-            w.setBlock(bx, by, bz, Blocks.air, 0, 2);
+            if (bottomAt(bx, bz) >= 0) clearPlant(w, bx, Grove.ground(w, bx, bz) + 1, bz);
         }
         for (int pass = 0; pass < 2; pass++) for (int i = 0; i < blocks.tagCount(); i++) {
             NBTTagCompound b = blocks.getCompoundTagAt(i), state = palette.getCompoundTagAt(b.getInteger("state"));
@@ -292,9 +344,7 @@ final class GrovePiece {
             }
             case "stairs" -> {
                 int d = dir(args[1]);
-                for (int i = 0; i < 4 && !w.getBlock(x, y, z)
-                    .getMaterial()
-                    .blocksMovement(); i++) {
+                for (int i = 0; i < 4 && w.isAirBlock(x, y, z); i++) {
                     w.setBlock(x, y, z, Blocks.wooden_slab, 4 + (i % 2 == 0 ? 8 : 0), 2);
                     x += dx(0, 1, d);
                     z += dz(0, 1, d);

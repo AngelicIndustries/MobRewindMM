@@ -170,23 +170,12 @@ public final class Grove implements IWorldGenerator {
         if (s.built.contains(key(cx, cz))) return false;
         int x = cx * 16 + 8, z = cz * 16 + 8, y = ground(w, x, z);
         if (y < 2 || w.villageCollectionObj.findNearestVillage(x, y, z, 160) != null) return false;
-        Random r = new Random(w.getSeed() ^ key(cx, cz) ^ 23311138);
-        List<GrovePiece> plan = new ArrayList<>();
-        int turn = r.nextInt(4);
-        plan.add(new GrovePiece("firepit", x, y, z, r.nextInt(4), -3, -2, -3));
-        int bx = x + GrovePiece.dx(0, 9, turn), bz = z + GrovePiece.dz(0, 9, turn);
-        int by = ground(w, bx, bz);
-        if (by < 0 || Math.abs(by - y) > 4) return false;
-        plan.add(new GrovePiece("umvuthi_throne", bx, by, bz, turn, -9, 0, 0));
-        for (GrovePiece piece : plan) if (!piece.clear(w)) return false;
-        scatter(w, plan, r, x, y, z, "platform", 2 + r.nextInt(2), 2, 13, 8, 30);
-        scatter(w, plan, r, x, y, z, "tree", 2 + r.nextInt(3), 3, 13, 14, 30);
-        scatter(w, plan, r, x, y, z, "firepit_small", 2 + r.nextInt(3), 2, 8, 15, 10);
-        scatter(w, plan, r, x, y, z, "spike", 7 + r.nextInt(10), 4, 8, 15, 10);
-        if (plan.stream()
-            .noneMatch(piece -> piece.name.startsWith("platform"))) return false;
+        Layout layout = plan(w, x, y, z, w.getSeed() ^ key(cx, cz) ^ 23311138);
+        if (layout == null) return false;
         s.built.add(key(cx, cz));
-        for (GrovePiece piece : plan) piece.place(w, r);
+        Random r = layout.random;
+        layout.terrain.apply(w);
+        for (GrovePiece piece : layout.pieces) piece.place(w, r);
         int count = 5 + r.nextInt(5);
         for (int i = 0; i < count; i++) for (int attempt = 0; attempt < 20; attempt++) {
             double a = Math.toRadians(r.nextInt(360));
@@ -201,6 +190,93 @@ public final class Grove implements IWorldGenerator {
             u.setHomeArea(x, y, z, 20);
             if (w.spawnEntityInWorld(u)) break;
         }
+        return true;
+    }
+
+    static final class Layout {
+
+        final List<GrovePiece> pieces = new ArrayList<>();
+        final GroveTerrain terrain = new GroveTerrain();
+        final Random random;
+
+        Layout(long seed, Foundation fire, Foundation seat) {
+            pieces.add(fire.piece);
+            pieces.add(seat.piece);
+            terrain.include(fire.terrain);
+            terrain.include(seat.terrain);
+            // Replay the two direction rolls so retries never perturb scatter, loot or residents.
+            random = new Random(seed);
+            random.nextInt(4);
+            random.nextInt(4);
+        }
+    }
+
+    // A height trial is independent of the other piece. Check each footprint at most once per height.
+    private static final class Foundation {
+
+        final GrovePiece piece;
+        final GroveTerrain terrain = new GroveTerrain();
+        final boolean fits;
+
+        Foundation(World w, GrovePiece piece, int level) {
+            this.piece = piece;
+            fits = level >= 2 && piece.clear(w, terrain);
+        }
+    }
+
+    static Layout plan(World w, int x, int y, int z, long seed) {
+        Layout best = null;
+        int range = MMConfig.groveTerrainAdaptation ? MMConfig.groveMaxVerticalAdjustment : 0;
+        int directions = MMConfig.groveTryAllRotations ? 4 : 1;
+        Random start = new Random(seed);
+        int first = start.nextInt(4), pitTurn = start.nextInt(4);
+        Foundation[] fires = new Foundation[2 * range + 1];
+        for (int rotation = 0; rotation < directions; rotation++) {
+            int turn = (first + rotation) & 3;
+            int bx = x + GrovePiece.dx(0, 9, turn), bz = z + GrovePiece.dz(0, 9, turn);
+            int base = ground(w, bx, bz);
+            if (base < 2 || Math.abs(base - y) > 4 + 2 * range) continue;
+            Foundation[] seats = new Foundation[fires.length];
+            for (int a = 0; a < fires.length; a++) {
+                int pit = y + offset(a);
+                if (fires[a] == null)
+                    fires[a] = new Foundation(w, new GrovePiece("firepit", x, pit, z, pitTurn, -3, -2, -3), pit);
+                Foundation fire = fires[a];
+                if (!fire.fits || best != null && fire.terrain.cost() >= best.terrain.cost()) continue;
+                for (int b = 0; b < seats.length; b++) {
+                    int throne = base + offset(b);
+                    if (Math.abs(throne - pit) > 4) continue;
+                    if (seats[b] == null) seats[b] = new Foundation(
+                        w,
+                        new GrovePiece("umvuthi_throne", bx, throne, bz, turn, -9, 0, 0),
+                        throne);
+                    Foundation seat = seats[b];
+                    if (!seat.fits) continue;
+                    if (best != null && fire.terrain.cost() + seat.terrain.cost() >= best.terrain.cost()) continue;
+                    Layout trial = new Layout(seed, fire, seat);
+                    if (!decorate(w, trial, x, y, z)) continue;
+                    trial.terrain.blend(w, trial.pieces, x, z);
+                    if (trial.terrain.cost() == 0) return trial;
+                    if (best == null || trial.terrain.cost() < best.terrain.cost()) best = trial;
+                }
+            }
+        }
+        return best;
+    }
+
+    // 0, -1, +1, -2, +2, ...
+    private static int offset(int i) {
+        return (i & 1) == 0 ? i / 2 : -(i + 1) / 2;
+    }
+
+    private static boolean decorate(World w, Layout layout, int x, int y, int z) {
+        List<GrovePiece> plan = layout.pieces;
+        Random r = layout.random;
+        scatter(w, plan, r, x, y, z, "platform", 2 + r.nextInt(2), 2, 13, 8, 30);
+        if (plan.size() == 2) return false;
+        scatter(w, plan, r, x, y, z, "tree", 2 + r.nextInt(3), 3, 13, 14, 30);
+        scatter(w, plan, r, x, y, z, "firepit_small", 2 + r.nextInt(3), 2, 8, 15, 10);
+        scatter(w, plan, r, x, y, z, "spike", 7 + r.nextInt(10), 4, 8, 15, 10);
         return true;
     }
 

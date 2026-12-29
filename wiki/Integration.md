@@ -10,7 +10,7 @@ Use Forge 10.13.4.1614, mod ID `mobrewindmm`, package `industries.angelic.mobrew
 | Dependency | Use |
 | --- | --- |
 | [Mob Rewind](https://github.com/AngelicIndustries/MobRewind) | Optional. MM uses its Poison Resistance for [Naga fang brewing](Naga.md) when available. MM registers its own spawn eggs in either setup. |
-| [Behavioral](https://github.com/AngelicIndustries/Behavioral) | Use `2d9dc85-snapshot` or a compatible newer build. |
+| [Behavioral](https://github.com/AngelicIndustries/Behavioral) | Use `99a6d1b-snapshot` or a compatible newer build. |
 | [Dep Ensurer](https://github.com/AngelicIndustries/DepEnsurer) | Require 0.0.1 for the early scan, declaration and resource pack. Keep the modern jar off the compile and runtime classpaths. |
 | Salamander and GTNHLib | Start with `c897c64-snapshot` and 0.12.21 respectively for animated geometry and synced config. |
 | AngelLib and UniMixins | Install AngelLib 1.0.4 or newer and UniMixins on both sides. |

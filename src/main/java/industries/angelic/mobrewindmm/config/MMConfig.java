@@ -27,6 +27,40 @@ public final class MMConfig {
     @Config.RangeInt(min = 4, max = 4095)
     public static int groveSeparation = 8;
 
+    @Config.LangKey("mobrewindmm.config.savanna.groveTryAllRotations")
+    @Config.Comment("Try all four throne directions before rejecting a grove. The seeded direction wins ties.")
+    @Config.DefaultBoolean(true)
+    public static boolean groveTryAllRotations = true;
+
+    @Config.LangKey("mobrewindmm.config.savanna.groveTerrainAdaptation")
+    @Config.Comment("Allow small changes to the firepit and throne elevation and surrounding natural ground.")
+    @Config.DefaultBoolean(true)
+    public static boolean groveTerrainAdaptation = true;
+
+    @Config.LangKey("mobrewindmm.config.savanna.groveMaxCut")
+    @Config.Comment("Maximum number of surface blocks to remove per column. Zero disables cutting.")
+    @Config.DefaultInt(2)
+    @Config.RangeInt(min = 0, max = 4)
+    public static int groveMaxCut = 2;
+
+    @Config.LangKey("mobrewindmm.config.savanna.groveMaxFill")
+    @Config.Comment("Maximum number of blocks to add per column. Zero disables filling.")
+    @Config.DefaultInt(2)
+    @Config.RangeInt(min = 0, max = 4)
+    public static int groveMaxFill = 2;
+
+    @Config.LangKey("mobrewindmm.config.savanna.groveMaxVerticalAdjustment")
+    @Config.Comment("Maximum distance in blocks to raise or lower the firepit and throne from their original heights.")
+    @Config.DefaultInt(2)
+    @Config.RangeInt(min = 0, max = 4)
+    public static int groveMaxVerticalAdjustment = 2;
+
+    @Config.LangKey("mobrewindmm.config.savanna.groveTerrainBlendRadius")
+    @Config.Comment("Distance in blocks to taper changes into nearby terrain. Zero disables blending.")
+    @Config.DefaultInt(3)
+    @Config.RangeInt(min = 0, max = 6)
+    public static int groveTerrainBlendRadius = 3;
+
     @Config.Comment("Modern patrols. AUTO avoids overlap with active legacy Barakoa. ON or OFF overrides this.")
     @Config.RequiresMcRestart
     @Config.DefaultString("AUTO")

@@ -42,14 +42,15 @@ public final class MobRewindMM {
         // Forge compares snapshot hashes lexically. Test for the shared API instead.
         try {
             ClassLoader loader = MobRewindMM.class.getClassLoader();
+            Class.forName("industries.angelic.behavioral.client.AnimationClock", false, loader);
             Class.forName("industries.angelic.behavioral.entity.SpawnBiomes", false, loader)
                 .getConstructor(Predicate.class, String[].class);
             Class.forName("industries.angelic.behavioral.entity.PotionSlots", false, loader)
                 .getMethod("forRegistry", String.class, int.class);
         } catch (ReflectiveOperationException e) {
-            LOG.error("Mob Rewind: MM needs Behavioral 2d9dc85-snapshot or a compatible newer build.");
+            LOG.error("Mob Rewind: MM needs Behavioral 99a6d1b-snapshot or a compatible newer build.");
             throw new MissingModsException(
-                Collections.singleton(VersionParser.parseVersionReference("behavioral@[2d9dc85-snapshot]")));
+                Collections.singleton(VersionParser.parseVersionReference("behavioral@[99a6d1b-snapshot]")));
         }
     }
 
