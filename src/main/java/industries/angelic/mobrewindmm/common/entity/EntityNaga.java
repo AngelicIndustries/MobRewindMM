@@ -1,6 +1,5 @@
 package industries.angelic.mobrewindmm.common.entity;
 
-import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityCreature;
 import net.minecraft.entity.EntityLivingBase;
@@ -8,7 +7,6 @@ import net.minecraft.entity.IEntityLivingData;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.monster.IMob;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Blocks;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
@@ -30,6 +28,7 @@ import industries.angelic.mobrewindmm.SpawnRules;
 import industries.angelic.mobrewindmm.client.NagaEffects;
 import industries.angelic.mobrewindmm.common.Habitats;
 import industries.angelic.mobrewindmm.common.MMAchievements;
+import industries.angelic.mobrewindmm.common.SpawnFloors;
 import industries.angelic.mobrewindmm.common.item.MMItems;
 import industries.angelic.mobrewindmm.config.MobConfig;
 import industries.angelic.mobrewindmm.config.NagaConfig;
@@ -409,21 +408,24 @@ public final class EntityNaga extends EntityCreature implements IMob {
         if (!SpawnRules.builtin(getClass())) return SpawnRules.accepts(this);
         if (lifted) return super.getCanSpawnHere();
         int x = MathHelper.floor_double(posX), y = MathHelper.floor_double(posY), z = MathHelper.floor_double(posZ);
-        if (NagaConfig.spawnWeight <= 0 || worldObj.provider.dimensionId != 0
+        if (NagaConfig.spawnWeight <= 0 || !SpawnRules.allowsDimension(this, worldObj.provider.dimensionId == 0)
             || worldObj.difficultySetting == EnumDifficulty.PEACEFUL
             || y + 6 > worldObj.getHeight()
             || (MobConfig.recheckSpawnBiomes && !Habitats.NAGA.test(worldObj.getBiomeGenForCoords(x, z)))
             || !worldObj.canBlockSeeTheSky(x, y, z)
-            || worldObj.getSavedLightValue(EnumSkyBlock.Block, x, y, z) > 0
-            || worldObj.getBlockLightValue(x, y, z) > rand.nextInt(8)
+            || (NagaConfig.needsDarkness && !darkEnough(x, y, z))
             || worldObj.villageCollectionObj.findNearestVillage(x, y, z, 0) != null) return false;
-        Block block = worldObj.getBlock(x, y - 1, z);
-        if (block != Blocks.stone && block != Blocks.grass) return false;
+        if (!SpawnFloors.NAGA.test(worldObj, x, y - 1, z)) return false;
         if (!cliff(x, y, z)) return false;
         setPosition(posX, posY + 5, posZ);
         lifted = super.getCanSpawnHere();
         if (!lifted) setPosition(posX, posY - 5, posZ);
         return lifted;
+    }
+
+    private boolean darkEnough(int x, int y, int z) {
+        return worldObj.getSavedLightValue(EnumSkyBlock.Block, x, y, z) == 0
+            && worldObj.getBlockLightValue(x, y, z) <= rand.nextInt(8);
     }
 
     private boolean cliff(int x, int y, int z) {

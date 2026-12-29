@@ -5,8 +5,20 @@ The registry name is `mobrewindmm.naga`. Twilight Forest's Naga is independent.
 
 ## Shore patrol
 
-The Naga uses the monster list at weight 20, groups of 1-2. It needs dark, sky-exposed grass or stone
-in Stone Beach or a beach tagged hilly or mountainous. Villages are excluded. The ground or water
+The Naga uses the monster list at weight 20, groups of 1-2. By default it needs dark, sky-exposed grass or [rock](Integration.md#spawn-floors)
+in Stone Beach or a beach tagged hilly or mountainous. Villages are excluded.
+Set `naga.needsDarkness=false` to allow daylight and block light. The open sky check
+still applies. Other mods can independently veto daytime monster spawns.
+
+With RiftFlux 1.5.5B, an explicit time window in the `mobspawning` whitelist allows
+daylight attempts after the grace period. This example replaces the biome entries
+for Nagas in dimension 0. Adjust the weight and biomes for your pack.
+
+```text
+mobrewindmm.naga|40|1-2|0||Extreme Hills,Extreme Hills+,Extreme Hills Edge,Stone Beach,Luminous Cliffs Shores||all
+```
+
+The ground or water
 in at least one of eight nearby columns must be five blocks lower. Set `naga.minimumDrop` to 0
 to allow flat shores. The spawn check then raises the Naga five blocks and checks that its full
 3 by 1 hitbox is clear. Set `naga.spawnWeight` to zero

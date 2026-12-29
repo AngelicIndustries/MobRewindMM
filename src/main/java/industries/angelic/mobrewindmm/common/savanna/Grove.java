@@ -111,17 +111,15 @@ public final class Grove implements IWorldGenerator {
     }
 
     static boolean candidate(long seed, int x, int z) {
-        int rx = Math.floorDiv(x, 25), rz = Math.floorDiv(z, 25);
+        int spacing = MMConfig.groveSpacing, spread = Math.max(1, spacing - MMConfig.groveSeparation);
+        int rx = Math.floorDiv(x, spacing), rz = Math.floorDiv(z, spacing);
         Random r = new Random(seed + 341873128712L * rx + 132897987541L * rz + 23311138);
-        return x == 25 * rx + (r.nextInt(17) + r.nextInt(17)) / 2 && z == 25 * rz + (r.nextInt(17) + r.nextInt(17)) / 2;
+        return x == spacing * rx + (r.nextInt(spread) + r.nextInt(spread)) / 2
+            && z == spacing * rz + (r.nextInt(spread) + r.nextInt(spread)) / 2;
     }
 
     public static boolean habitat(BiomeGenBase biome) {
-        if (Savanna.savanna(biome)) return true;
-        if (biome == null) return false;
-        for (String name : MMConfig.extraGroveBiomes) if (name.trim()
-            .equalsIgnoreCase(biome.biomeName)) return true;
-        return false;
+        return Savanna.savanna(biome);
     }
 
     @Override

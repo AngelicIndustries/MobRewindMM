@@ -1,5 +1,6 @@
 package industries.angelic.mobrewindmm;
 
+import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
@@ -19,6 +20,8 @@ public final class SpawnRules {
 
     private static Function<Class<?>, Predicate<EntityLiving>> overrides = type -> null;
 
+    private static BiPredicate<EntityLiving, Boolean> dimensions = (mob, original) -> original;
+
     private SpawnRules() {}
 
     @SuppressWarnings("unchecked")
@@ -34,6 +37,12 @@ public final class SpawnRules {
                         EntityGrottol.class, Umvuthana.Raptor.class },
                     new Class<?>[] {},
                     new Class<?>[] {});
+            try {
+                dimensions = (BiPredicate<EntityLiving, Boolean>) api.getMethod("dimensionRule")
+                    .invoke(null);
+            } catch (NoSuchMethodException older) {
+                // Height-only profiles retain the original dimension checks.
+            }
         } catch (ClassNotFoundException older) {
             // Behavioral releases predating spawn profiles.
         } catch (ReflectiveOperationException e) {
@@ -43,6 +52,10 @@ public final class SpawnRules {
 
     public static boolean builtin(Class<?> type) {
         return overrides.apply(type) == null;
+    }
+
+    public static boolean allowsDimension(EntityLiving mob, boolean original) {
+        return dimensions.test(mob, original);
     }
 
     public static boolean accepts(EntityLiving mob) {

@@ -115,7 +115,8 @@ public final class EntityLantern extends EntityAmbientCreature {
     @Override
     public boolean getCanSpawnHere() {
         if (!SpawnRules.builtin(getClass())) return SpawnRules.accepts(this);
-        if (LanternConfig.spawnWeight <= 0 || worldObj.provider.dimensionId != 0) return false;
+        if (LanternConfig.spawnWeight <= 0 || !SpawnRules.allowsDimension(this, worldObj.provider.dimensionId == 0))
+            return false;
         int y = MathHelper.floor_double(boundingBox.minY);
         int x = MathHelper.floor_double(posX);
         int z = MathHelper.floor_double(posZ);

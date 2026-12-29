@@ -33,9 +33,11 @@ import industries.angelic.behavioral.gametest.GameTest;
 import industries.angelic.behavioral.gametest.GameTests;
 import industries.angelic.behavioral.gametest.TestContext;
 import industries.angelic.depensurer.api.DepEnsurerAPI;
+import industries.angelic.mobrewindmm.common.MMSpawnFloorGameTests;
 import industries.angelic.mobrewindmm.common.entity.EntityElokosa;
 import industries.angelic.mobrewindmm.common.entity.EntityElokosaHowler;
 import industries.angelic.mobrewindmm.common.entity.EntityFrostmaw;
+import industries.angelic.mobrewindmm.common.savanna.MMGroveGameTests;
 import industries.angelic.mobrewindmm.common.savanna.MMSolarGameTests;
 import industries.angelic.mobrewindmm.common.savanna.MMStructureGameTests;
 import industries.angelic.mobrewindmm.common.savanna.Umvuthana;
@@ -56,6 +58,8 @@ public final class MMGameTests {
         // Raised terrain extends outside the arena. Use the disposable server world.
         if (System.getProperty("behavioral.gametest") != null) {
             GameTests.register(MMSpawnGameTests.class);
+            GameTests.register(MMSpawnFloorGameTests.class);
+            GameTests.register(MMGroveGameTests.class);
             GameTests.register(MMStructureGameTests.class);
         }
     }

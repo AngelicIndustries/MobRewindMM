@@ -61,6 +61,7 @@ public class CommonProxy {
     public void preInit() {
         try {
             ConfigurationManager.registerConfig(MobConfig.class);
+            SpawningConfig.migrateGroveBiomes(ConfigurationManager.getConfig(MobConfig.class));
             ConfigurationManager.registerConfig(MMConfig.class);
             ConfigurationManager.registerConfig(WroughtConfig.class);
             ConfigurationManager.registerConfig(LanternConfig.class);

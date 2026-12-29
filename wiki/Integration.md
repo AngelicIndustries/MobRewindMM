@@ -142,6 +142,14 @@ Each defaults to `builtin`, with inclusive `minY=0` and `maxY=-1` (unbounded). T
 the proposed spawn position before the Naga lifts off. Built-in rules such as Grottol
 minimum depth still apply. Use `disabled` to turn off natural spawning for a species.
 
+In each species section, `S:dimensions=default` keeps the existing dimension check.
+Grottols, Lanterns and Nagas default to the Overworld. Howlers and patrols have no
+dimension restriction of their own. With a dimension-aware Behavioral build, use
+`S:dimensions=0,-15` to allow only the Overworld and dimension -15, or `S:dimensions=*`
+for any dimension. Replace -15 with the actual ID in your pack. Add the target biomes
+in `mobrewindmm.cfg` too. Heights, terrain, light and other mods' checks still apply.
+Older builds keep the original dimension checks.
+
 For example, to put Grottols under an external spawner's control, keep `mobs.grottol=true`
 in `mobrewindmm.cfg` and set the Grottol section of `spawning.cfg` as follows.
 
@@ -189,13 +197,36 @@ spawning {
 ```
 
 The other lists are `grottolBiomes`, `nagaBiomes`, `elokosaBiomes`, `patrolBiomes` and
-`groveBiomes`. The default grove habitat includes `savanna.extraGroveBiomes`. Groves and
+`groveBiomes`. On upgrade MM moves legacy `savanna.extraGroveBiomes` entries into
+`spawning.groveBiomes` when it contains `@default`, then removes the old setting.
+Strict and empty lists keep their previous behavior. Groves and
 Frostmaws generate in new chunks. Light, terrain, spacing, dimension and enable settings
 still apply. Patrols and groves have independent lists.
 
 With JAS or another spawner, set `mobs.recheckSpawnBiomes=false` to let the spawner choose
 the biome at spawn time. That setting leaves spawn list registration and both world generators
 alone.
+
+## Spawn floors
+
+In `mobrewindmm.cfg`, edit `grottol.spawnFloors` or `naga.spawnFloors` and restart.
+Use one case-sensitive entry per line. A block ID matches every metadata value.
+Append a value from 0 to 15 to match one variant. A wildcard namespace matches
+that block name in any mod. Prefix an Ore Dictionary name with `ore:`.
+
+```text
+    S:spawnFloors <
+        @default
+        minecraft:sand:1
+        *:deepslate
+        ore:stoneGranite
+     >
+```
+
+Both defaults include stone and the Ore Dictionary names `stone`, `stoneGranite`,
+`stoneDiorite`, `stoneAndesite`, `stoneBasalt`, `stoneMarble` and `stoneLimestone`.
+Grottols also accept deepslate and natural Deeper Caves rock. Nagas also accept grass.
+Remove `@default` to replace the list. An empty list prevents built-in spawns.
 
 ## World generation
 
@@ -211,7 +242,7 @@ light, sky and group predicates separately. These are reference spawn settings b
 
 Read selected `data/mowziesmobs/structures/` entries from the pinned jar. Translate palettes and markers at
 runtime. Handle piece selection and rotation locally. Report unmapped states before placement.
-Use seeded triangular placement in new chunks only. Frostmaw and the grove use 25 chunk spacing
+Use seeded triangular placement in new chunks only. Frostmaw and the grove default to 25 chunk spacing
 and 8 separation with distinct salts. Preserve village exclusions where
 applicable and record the absence of pillager outposts in vanilla 1.7.10.
 

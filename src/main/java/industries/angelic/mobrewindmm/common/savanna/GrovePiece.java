@@ -107,6 +107,7 @@ final class GrovePiece {
                     && b != Blocks.stone
                     && b != Blocks.sand
                     && b != Blocks.gravel
+                    && !wildflower(b)
                     && !"etfuturum:coarse_dirt".equals(Block.blockRegistry.getNameForObject(b))
                     && !b.isLeaves(w, bx, by, bz)
                     && !b.isWood(w, bx, by, bz)
@@ -116,7 +117,20 @@ final class GrovePiece {
         return true;
     }
 
+    private static boolean wildflower(Block b) {
+        return b == Blocks.yellow_flower || b == Blocks.red_flower || b == Blocks.double_plant;
+    }
+
     void place(World w, Random r) {
+        // Template writes skip neighbor updates. Clear both halves before replacing their support.
+        for (int bx = minX; bx <= maxX; bx++) for (int bz = minZ; bz <= maxZ; bz++) {
+            int by = Grove.ground(w, bx, bz) + 1;
+            Block flower = w.getBlock(bx, by, bz);
+            if (!wildflower(flower)) continue;
+            if (flower == Blocks.double_plant && w.getBlock(bx, by + 1, bz) == flower)
+                w.setBlock(bx, by + 1, bz, Blocks.air, 0, 2);
+            w.setBlock(bx, by, bz, Blocks.air, 0, 2);
+        }
         for (int pass = 0; pass < 2; pass++) for (int i = 0; i < blocks.tagCount(); i++) {
             NBTTagCompound b = blocks.getCompoundTagAt(i), state = palette.getCompoundTagAt(b.getInteger("state"));
             String id = state.getString("Name");

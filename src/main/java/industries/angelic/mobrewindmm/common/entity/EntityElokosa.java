@@ -166,6 +166,7 @@ public class EntityElokosa extends EntityCreature implements IMob, GeoEntity {
     @Override
     public boolean getCanSpawnHere() {
         if (!SpawnRules.builtin(getClass())) return SpawnRules.accepts(this);
+        if (!SpawnRules.allowsDimension(this, true)) return false;
         if (!howler() || ElokosaConfig.spawnWeight <= 0) return false;
         int x = MathHelper.floor_double(posX), y = MathHelper.floor_double(boundingBox.minY),
             z = MathHelper.floor_double(posZ);

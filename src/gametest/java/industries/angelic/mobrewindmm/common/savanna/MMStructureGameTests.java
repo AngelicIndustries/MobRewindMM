@@ -7,13 +7,16 @@ import net.minecraft.init.Blocks;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeGenBase;
+import net.minecraftforge.common.config.Configuration;
+import net.minecraftforge.common.config.Property;
 
+import industries.angelic.behavioral.entity.SpawnBiomes;
 import industries.angelic.behavioral.gametest.GameTest;
 import industries.angelic.behavioral.gametest.TestContext;
 import industries.angelic.mobrewindmm.common.FrostmawSites;
 import industries.angelic.mobrewindmm.common.entity.EntityFrostmaw;
 import industries.angelic.mobrewindmm.config.FrostmawConfig;
-import industries.angelic.mobrewindmm.config.MMConfig;
+import industries.angelic.mobrewindmm.config.SpawningConfig;
 
 public final class MMStructureGameTests {
 
@@ -54,15 +57,36 @@ public final class MMStructureGameTests {
             .succeed();
     }
 
+    @GameTest(description = "Grove biome migration keeps custom lists and respects removal of @default")
+    public static void groveBiomes(TestContext t) {
+        t.check(Grove.habitat(BiomeGenBase.savanna) && !Grove.habitat(BiomeGenBase.plains), "default biomes");
+        Configuration config = new Configuration();
+        config.get("savanna", "extraGroveBiomes", new String[] { " Plains ", "plains", "" });
+        SpawningConfig.migrateGroveBiomes(config);
+        SpawningConfig.migrateGroveBiomes(config);
+        t.check(!config.hasKey("savanna", "extraGroveBiomes"), "legacy key remained");
+        Property list = config.getCategory("spawning")
+            .get("groveBiomes");
+        t.check(Arrays.equals(list.getStringList(), new String[] { "@default", "Plains" }), "legacy list");
+        SpawnBiomes migrated = new SpawnBiomes(Grove::habitat, list.getStringList());
+        t.check(migrated.test(BiomeGenBase.savanna) && migrated.test(BiomeGenBase.plains), "lost grove habitat");
+        config.get("savanna", "extraGroveBiomes", new String[] { "plains", "Jungle" });
+        SpawningConfig.migrateGroveBiomes(config);
+        t.check(Arrays.equals(list.getStringList(), new String[] { "@default", "Plains", "Jungle" }), "merged list");
+        for (String[] strict : new String[][] { { "Ocean" }, {} }) {
+            list.setValues(strict);
+            config.get("savanna", "extraGroveBiomes", new String[] { "Plains" });
+            SpawningConfig.migrateGroveBiomes(config);
+            t.check(!config.hasKey("savanna", "extraGroveBiomes"), "strict list kept the legacy key");
+            t.check(Arrays.equals(list.getStringList(), strict), "strict list changed");
+        }
+        t.sequence()
+            .succeed();
+    }
+
     @GameTest(description = "A raised savanna supports a grove with one chief and no repeat build")
     public static void grove(TestContext t) {
         World w = t.world();
-        String[] extra = MMConfig.extraGroveBiomes;
-        t.onEnd(() -> MMConfig.extraGroveBiomes = extra);
-        MMConfig.extraGroveBiomes = new String[0];
-        t.check(Grove.habitat(BiomeGenBase.savanna) && !Grove.habitat(BiomeGenBase.plains), "default biomes");
-        MMConfig.extraGroveBiomes = new String[] { BiomeGenBase.plains.biomeName };
-        t.check(Grove.habitat(BiomeGenBase.plains) && !Grove.habitat(BiomeGenBase.ocean), "extra biome leaked");
         int cx = 12, cz = 12, x = cx * 16 + 8, z = cz * 16 + 8;
         for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) w.getChunkProvider()
             .loadChunk(cx + dx, cz + dz);

@@ -317,6 +317,7 @@ public class Umvuthana extends EntityCreature implements GeoEntity, IMob {
     @Override
     public boolean getCanSpawnHere() {
         if (!SpawnRules.builtin(getClass())) return SpawnRules.accepts(this);
+        if (!SpawnRules.allowsDimension(this, true)) return false;
         if (!(this instanceof Raptor) || !Savanna.patrols() || worldObj.difficultySetting == EnumDifficulty.PEACEFUL)
             return false;
         int x = MathHelper.floor_double(posX), z = MathHelper.floor_double(posZ),

@@ -22,7 +22,7 @@ target in range, death or unloading the boss ends the encounter.
 
 ## Pack spawners
 
-To hand one species to a pack spawner or limit its spawn height, see
+To hand one species to a pack spawner or limit its dimensions and spawn height, see
 [spawn modes](Integration.md#spawn-modes). The following settings apply to built-in spawning.
 
 Use the [spawning category](Integration.md#spawn-biome-lists) to add biomes or set a strict
@@ -34,8 +34,8 @@ as Just Another Spawner selects biomes, set `mobs.recheckSpawnBiomes=false` in
 Nagas, Howlers and Raptor patrols. Spawn lists, weights, terrain, light and other checks still apply.
 Keep the weights positive and enable patrols if the pack uses them.
 
-World generation has its own biome checks. The default grove habitat includes biomes
-listed in `savanna.extraGroveBiomes`.
+World generation has its own biome checks. Set `spawning.groveBiomes` for groves and
+`spawning.patrolBiomes` for patrols.
 
 The old `grottol.maximumY`, `naga.minimumY` and `lantern.minimumY` settings are unused.
 See [Grottol](Grottol.md) for depth and [Naga](Naga.md) for cliff height. Lanterns, Howlers

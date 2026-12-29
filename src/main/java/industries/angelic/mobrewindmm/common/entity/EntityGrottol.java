@@ -34,6 +34,7 @@ import industries.angelic.mobrewindmm.client.GrottolSparkle;
 import industries.angelic.mobrewindmm.common.DeathDrop;
 import industries.angelic.mobrewindmm.common.Habitats;
 import industries.angelic.mobrewindmm.common.MMAchievements;
+import industries.angelic.mobrewindmm.common.SpawnFloors;
 import industries.angelic.mobrewindmm.common.SpawnTerrain;
 import industries.angelic.mobrewindmm.common.item.MMItems;
 import industries.angelic.mobrewindmm.config.GrottolConfig;
@@ -155,7 +156,7 @@ public final class EntityGrottol extends EntityCreature implements IMob {
     @Override
     public boolean getCanSpawnHere() {
         if (!SpawnRules.builtin(getClass())) return SpawnRules.accepts(this);
-        if (GrottolConfig.spawnWeight == 0 || worldObj.provider.dimensionId != 0
+        if (GrottolConfig.spawnWeight == 0 || !SpawnRules.allowsDimension(this, worldObj.provider.dimensionId == 0)
             || worldObj.difficultySetting == EnumDifficulty.PEACEFUL) return false;
         int x = MathHelper.floor_double(posX), y = MathHelper.floor_double(boundingBox.minY),
             z = MathHelper.floor_double(posZ);
@@ -163,9 +164,7 @@ public final class EntityGrottol extends EntityCreature implements IMob {
             || worldObj.canBlockSeeTheSky(x, y, z)
             || worldObj.getSavedLightValue(EnumSkyBlock.Block, x, y, z) > 0
             || worldObj.getBlockLightValue(x, y, z) > rand.nextInt(8)) return false;
-        Block floor = worldObj.getBlock(x, y - 1, z);
-        String name = Block.blockRegistry.getNameForObject(floor);
-        if (floor != Blocks.stone && (name == null || !name.endsWith(":deepslate"))) return false;
+        if (!SpawnFloors.GROTTOL.test(worldObj, x, y - 1, z)) return false;
         if (!SpawnTerrain.covered(worldObj, x, y, z, GrottolConfig.minimumDepth)) return false;
         for (EntityGrottol other : worldObj
             .getEntitiesWithinAABB(EntityGrottol.class, boundingBox.expand(20, 20, 20))) {

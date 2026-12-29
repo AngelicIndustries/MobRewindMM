@@ -33,7 +33,7 @@ still work. The [Barakoa switch](Savanna.md#legacy-barakoa-switch) is independen
 
 ## Encounter design
 
-* **Spawning.** Register an Overworld ambient spawn with group bounds 2-4. Check for surface grass, wood or leaves,
+* **Spawning.** Register an ambient spawn in the [configured dimensions](Integration.md#spawn-modes) (Overworld by default) with group bounds 2-4. Check for surface grass, wood or leaves,
   zero block light, total light no higher than a random integer from 0 through 7, and an unobstructed
   1 by 1 hitbox. Vanilla 1.7.10 checks for a solid top first, so expect grass and log sites. Pack spawners
   that skip the solid-top check can also use leaves. The ambient cap and placement attempts affect group size.

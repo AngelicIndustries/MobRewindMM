@@ -77,15 +77,19 @@ public final class MMSpawnGameTests {
             .succeed();
     }
 
-    @GameTest(description = "External biome selection keeps the Naga cliff, sky and lift checks")
+    @GameTest(description = "External biome selection keeps the Naga cliff, light, sky and lift checks")
     public static void shore(TestContext t) {
         column(t, BiomeGenBase.beach);
         World w = t.world();
         int y = 200 - (int) t.y(0);
         int drop = NagaConfig.minimumDrop;
+        boolean darkness = NagaConfig.needsDarkness;
         NagaConfig.minimumDrop = 5;
+        NagaConfig.needsDarkness = true;
         t.onEnd(() -> {
             NagaConfig.minimumDrop = drop;
+            NagaConfig.needsDarkness = darkness;
+            t.setBlock(2, y, 0, Blocks.air);
             t.setBlock(12, y - 5, 0, Blocks.air);
             t.setBlock(12, y - 6, 0, Blocks.air);
             for (int dx = -12; dx <= 12; dx += 12)
@@ -109,6 +113,19 @@ public final class MMSpawnGameTests {
         t.setBlock(12, y - 5, 0, Blocks.air);
         t.setBlock(12, y - 6, 0, Blocks.stone);
         t.check(naga.getCanSpawnHere() && naga.posY == 205, "cliff rejected or lift wrong");
+        EntityNaga lit = new EntityNaga(w);
+        lit.setPosition(t.x(0), 200, t.z(0));
+        w.skylightSubtracted = 0;
+        t.check(!lit.getCanSpawnHere(), "accepted daylight");
+        w.skylightSubtracted = 15;
+        t.setBlock(2, y, 0, Blocks.glowstone);
+        t.check(!lit.getCanSpawnHere(), "accepted block light");
+        w.skylightSubtracted = 0;
+        NagaConfig.needsDarkness = false;
+        t.setBlock(0, y + 8, 0, Blocks.stone);
+        t.check(!lit.getCanSpawnHere(), "disabling darkness also disabled the sky check");
+        t.setBlock(0, y + 8, 0, Blocks.air);
+        t.check(lit.getCanSpawnHere() && lit.posY == 205, "lit cliff rejected with darkness disabled");
         t.sequence()
             .succeed();
     }

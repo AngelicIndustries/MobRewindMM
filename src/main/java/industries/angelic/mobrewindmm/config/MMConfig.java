@@ -15,9 +15,17 @@ public final class MMConfig {
     @Config.DefaultBoolean(true)
     public static boolean groves = true;
 
-    @Config.Comment("Extra biome names for groves in addition to SAVANNA. Does not change patrol spawn lists.")
-    @Config.DefaultStringList({})
-    public static String[] extraGroveBiomes = {};
+    @Config.LangKey("mobrewindmm.config.savanna.groveSpacing")
+    @Config.Comment("Spacing in chunks between potential grove sites in new terrain.")
+    @Config.DefaultInt(25)
+    @Config.RangeInt(min = 5, max = 4096)
+    public static int groveSpacing = 25;
+
+    @Config.LangKey("mobrewindmm.config.savanna.groveSeparation")
+    @Config.Comment("Chunks left between grove candidates. Capped at groveSpacing minus one to keep one candidate per region.")
+    @Config.DefaultInt(8)
+    @Config.RangeInt(min = 4, max = 4095)
+    public static int groveSeparation = 8;
 
     @Config.Comment("Modern patrols. AUTO avoids overlap with active legacy Barakoa. ON or OFF overrides this.")
     @Config.RequiresMcRestart

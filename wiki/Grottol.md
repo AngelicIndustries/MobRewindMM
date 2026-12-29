@@ -6,13 +6,14 @@ The second encounter in the [backport plan](Backport.md) follows
 ## Finding one
 
 Search dark Overworld caves at least 48 blocks below the local surface. Grottols spawn alone
-on stone or a block registered as `*:deepslate`. They need cover, zero block light, a clear space and no other Grottol within
+on stone, deepslate or [compatible rock](Integration.md#spawn-floors). They need cover, zero block light, a clear space and no other Grottol within
 20 blocks. They use the monster cap and skip mushroom biomes. Natural spawns and eggs more than eight blocks
 deeper than the minimum use the darker skin. With a surface at Y 64, spawns start at Y 16
 and the dark skin appears below Y 8.
 
 The `grottol` section of `config/mobrewindmm/mobrewindmm.cfg` sets `minimumDepth` (48) and
-`spawnWeight` (2). Set the weight to 0 and restart to disable built-in spawning.
+`spawnWeight` (2). To allow other dimensions, set [dimensions](Integration.md#spawn-modes)
+and include their biomes in `spawning.grottolBiomes`. Set the weight to 0 and restart to disable built-in spawning.
 [External mode](Integration.md#spawn-modes) delegates spawning to JAS or RiftFlux even at weight 0.
 For a quick look, use a spawn egg or summon either appearance.
 
