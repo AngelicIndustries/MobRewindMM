@@ -20,6 +20,7 @@ import org.lwjgl.opengl.GL11;
 
 import com.bobmowzie.mowziesmobs.server.entity.wroughtnaut.EntityWroughtnaut;
 
+import industries.angelic.behavioral.client.AnimationClock;
 import industries.angelic.mobrewindmm.client.ModelRig.Bone;
 import industries.angelic.mobrewindmm.common.wrought.BackSword;
 import industries.angelic.mobrewindmm.common.wrought.Wrought;
@@ -77,6 +78,7 @@ final class WroughtModel extends ModelBase {
         sword.rotationPointZ -= 5.5F;
 
         if (a != NO_ANIMATION) animate(boss, a, frame, delta);
+        else AnimationClock.reset(boss);
         part("eyeLeft").showModel = part("eyeRight").showModel = false;
         part("rootBox").render(unit);
         if (boss.isActive()) {
@@ -216,11 +218,12 @@ final class WroughtModel extends ModelBase {
     }
 
     private void animate(EntityWroughtnaut boss, Animation a, float frame, float partial) {
-        int tick = boss.getAnimationTick();
         String track = Wrought.track(a);
         if (boss.swingDirection && track.startsWith("ATTACK")) track += "_OTHER";
+        float time = AnimationClock.sample(boss, track, boss.getAnimationTick(), partial);
         rig.clip(track)
-            .apply(tick + partial);
+            .apply(time);
+        int tick = (int) time;
         float x = part("waistBendController").rotationPointX;
         if (a == ACTIVATE_ANIMATION) {
             boolean right = tick < 28;

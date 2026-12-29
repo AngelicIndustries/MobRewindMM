@@ -13,6 +13,7 @@ import net.minecraft.util.MathHelper;
 
 import org.lwjgl.opengl.GL11;
 
+import industries.angelic.behavioral.client.AnimationClock;
 import industries.angelic.mobrewindmm.client.ModelRig.Bone;
 import industries.angelic.mobrewindmm.common.entity.EntityFrostmaw;
 import industries.angelic.mobrewindmm.common.entity.EntityFrostmaw.Action;
@@ -196,8 +197,7 @@ final class FrostmawModel extends ModelBase {
         }
     }
 
-    private void swipe(EntityFrostmaw mob) {
-        int t = mob.frame();
+    private void swipe(EntityFrostmaw mob, int t) {
         boolean twice = mob.action() == Action.SWIPE_TWICE;
         if (t > (twice ? 25 : 14)) return;
         boolean first = t <= 15;
@@ -241,13 +241,15 @@ final class FrostmawModel extends ModelBase {
         boolean waking = action == Action.ACTIVATE || action == Action.ACTIVATE_NO_CRYSTAL;
         if (mob.awake() && !waking) terrain(mob, partial);
         boolean swipe = action == Action.SWIPE || action == Action.SWIPE_TWICE;
-        if (action != Action.NONE) rig.clip(action.name() + (swipe && !mob.left() ? "_OTHER" : ""))
-            .apply(mob.frame() + partial);
-        if (swipe) swipe(mob);
+        String clip = swipe && !mob.left() ? action.name() + "_OTHER" : action.name();
+        float time = AnimationClock.sample(mob, clip, action == Action.NONE ? -1 : mob.frame(), partial);
+        if (action != Action.NONE) rig.clip(clip)
+            .apply(time);
+        if (swipe) swipe(mob, (int) time);
         waist.rotationPointZ += 10;
         if (!mob.awake() && !waking) sleep(age);
         else if (!waking && action != Action.DEACTIVATE) locomotion(swing, amount, yaw, pitch, age, action);
-        boolean shut = !mob.awake() || action == Action.DIE && mob.frame() > 50;
+        boolean shut = !mob.awake() || action == Action.DIE && time >= 51;
         Bone grip = rig.bone("handController"), roar = rig.bone("roarController"), jaw = rig.bone("jawJoint");
         left.grip(grip.rotationPointX, shut);
         right.grip(grip.rotationPointY, shut);
@@ -259,7 +261,7 @@ final class FrostmawModel extends ModelBase {
             - waist.rotateAngleX
             - root.rotateAngleX;
         Bone crystal = rig.bone("iceCrystal");
-        crystal.showModel = mob.crystal() && (action != Action.ACTIVATE || mob.frame() > 28);
+        crystal.showModel = mob.crystal() && (action != Action.ACTIVATE || time >= 29);
         crystal.rotationPointY += 2 * cos(0.15F * age) + 5 - 6 * (1 - Math.min(1, jaw.rotateAngleX - jaw.rx));
         if (action == Action.ICE_BALL || action == Action.ICE_BREATH) crystal.rotateAngleY += age;
         crystal.stretch(2, 2, 2);

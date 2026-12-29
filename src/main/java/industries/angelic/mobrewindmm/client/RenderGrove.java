@@ -22,6 +22,7 @@ import cpw.mods.fml.client.registry.RenderingRegistry;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
+import industries.angelic.behavioral.client.AnimationClock;
 import industries.angelic.mobrewindmm.common.savanna.Blessing;
 import industries.angelic.mobrewindmm.common.savanna.Masks;
 import industries.angelic.mobrewindmm.common.savanna.SolarEffect;
@@ -170,7 +171,8 @@ public final class RenderGrove extends GeoEntityRenderer<Umvuthana> {
         Act a = e.action();
         String clip = a.clip;
         boolean loop = a == Act.IDLE;
-        double ticks = (loop ? e.ticksExisted : e.frame()) + partial;
+        if (loop) AnimationClock.reset(e);
+        double ticks = loop ? e.ticksExisted + partial : AnimationClock.sample(e, a.name(), e.frame(), partial);
         if (e instanceof Umvuthi) {
             if (loop) clip = "idle";
             if (a == Act.GUARDS || a == Act.CRANES) ticks %= 17;

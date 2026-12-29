@@ -5,6 +5,7 @@ import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.MathHelper;
 
+import industries.angelic.behavioral.client.AnimationClock;
 import industries.angelic.mobrewindmm.common.entity.EntityGrottol;
 
 final class GrottolModel extends ModelBase {
@@ -39,10 +40,13 @@ final class GrottolModel extends ModelBase {
             rig.clip("DIE")
                 .apply(mob.deathTime + partial);
             struggle(age);
-        } else if (mob.action() > 0) rig.clip("BURROW")
-            .apply(EntityGrottol.DIG_TICKS - mob.action() + partial);
-        else if (mob.action() < 0) rig.clip("IDLE")
-            .apply(EntityGrottol.IDLE_TICKS + mob.action() + partial);
+        } else if (mob.action() != 0) {
+            int action = mob.action();
+            String clip = action > 0 ? "BURROW" : "IDLE";
+            int elapsed = action > 0 ? EntityGrottol.DIG_TICKS - action : EntityGrottol.IDLE_TICKS + action;
+            rig.clip(clip)
+                .apply(AnimationClock.sample(mob, clip, elapsed, partial));
+        } else AnimationClock.reset(mob);
 
         head.rotateAngleX += (float) Math.toRadians(pitch);
         head.rotateAngleY += (float) Math.toRadians(MathHelper.clamp_float(yaw, -30, 30));

@@ -17,6 +17,7 @@ import net.minecraftforge.client.event.RenderWorldLastEvent;
 import org.lwjgl.opengl.GL11;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import industries.angelic.behavioral.client.AnimationClock;
 import industries.angelic.mobrewindmm.common.savanna.SolarEffect;
 import industries.angelic.mobrewindmm.common.savanna.Umvuthana;
 
@@ -254,8 +255,8 @@ public final class RenderSolar extends Render {
             dart.render(e, x, y, z, partial);
             return;
         }
-        double ticks = e.age() + partial;
-        ResourceLocation texture = e.kind() == SolarEffect.NOVA ? (ticks < 44 ? CHARGE : NOVA[(e.age() - 44) & 15])
+        double ticks = AnimationClock.sample(e, "solar", e.age(), partial);
+        ResourceLocation texture = e.kind() == SolarEffect.NOVA ? (ticks < 44 ? CHARGE : NOVA[((int) ticks - 44) & 15])
             : getEntityTexture(e);
         draw(texture, x, y, z, () -> {
             if (e.kind() == SolarEffect.STRIKE) {
@@ -284,7 +285,8 @@ public final class RenderSolar extends Render {
             } else if (e.kind() == SolarEffect.BEAM) {
                 Vec3 v = e.end();
                 if (ticks < 21) return;
-                int frame = (int) (2 * (Math.min(2, e.age() - 21) + partial));
+                // Two opening ticks, then alternate the last two sprites.
+                int frame = ticks < 23 ? (int) (2 * (ticks - 21)) : 4 + ((int) (2 * ticks) & 1);
                 double dx = v.xCoord - e.posX, dy = v.yCoord - e.posY, dz = v.zCoord - e.posZ;
                 boolean local = e.source() == Minecraft.getMinecraft().thePlayer
                     && Minecraft.getMinecraft().gameSettings.thirdPersonView == 0;

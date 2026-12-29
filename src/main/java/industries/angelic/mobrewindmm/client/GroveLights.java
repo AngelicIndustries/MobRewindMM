@@ -26,6 +26,7 @@ import com.geckolib.renderer.base.RenderPassInfo;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
+import industries.angelic.behavioral.client.AnimationClock;
 import industries.angelic.mobrewindmm.MobRewindMM;
 import industries.angelic.mobrewindmm.common.savanna.Umvuthana;
 import industries.angelic.mobrewindmm.common.savanna.Umvuthana.Act;
@@ -62,8 +63,8 @@ public final class GroveLights {
             .orElse(null);
         if (bone == null) return;
         float wave = (float) Math.sin(4 * age);
-        float factor = mob.action() == Act.NOVA && mob.frame() > 90
-            ? Math.min(1, (mob.frame() + pass.partialTick() - 90) / 10)
+        float factor = mob.action() == Act.NOVA && mob.frame() > 90 ? Math
+            .min(1, Math.max(0, AnimationClock.sample(mob, Act.NOVA.name(), mob.frame(), pass.partialTick()) - 90) / 10)
             : 1;
         // Portraits (including Vintage Damage Indicators) have their own projection and framebuffer.
         // They must finish before the caller restores those, even during a world render.

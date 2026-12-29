@@ -9,6 +9,7 @@ import net.minecraft.util.MathHelper;
 
 import org.lwjgl.opengl.GL11;
 
+import industries.angelic.behavioral.client.AnimationClock;
 import industries.angelic.mobrewindmm.client.ModelRig.Bone;
 import industries.angelic.mobrewindmm.common.entity.EntityNaga;
 import industries.angelic.mobrewindmm.common.entity.EntityNaga.Action;
@@ -102,7 +103,7 @@ final class NagaModel extends ModelBase {
         return (float) (1 / (1 + Math.exp(speed * (center - value))));
     }
 
-    private void dive(EntityNaga mob, float age, float partial) {
+    private void dive(EntityNaga mob, float age, float partial, float time) {
         Bone control = rig.bone("swooper");
         float progress = control.rotationPointX, roll = control.rotationPointY;
         double turn = progress * 2 * Math.PI;
@@ -124,7 +125,7 @@ final class NagaModel extends ModelBase {
         body.rotateAngleY += 0.2F * exit;
         aim(0.1F * exit, 1.1F * pull - 0.8F * ramp(progress, 0.25F, 20));
         for (int i = 0; i < 4; i++) tail[i].rotateAngleY -= 0.3F * exit;
-        if (mob.frame() >= 23) {
+        if (time >= 23) {
             double dx = mob.lastVX + (mob.motionX - mob.lastVX) * partial;
             double dy = mob.lastVY + (mob.motionY - mob.lastVY) * partial;
             double dz = mob.lastVZ + (mob.motionZ - mob.lastVZ) * partial;
@@ -149,16 +150,18 @@ final class NagaModel extends ModelBase {
         body.rotateAngleX -= 0.2F * hover;
         aim((float) Math.toRadians(yaw / 4), 0.2F * hover + (float) Math.toRadians(pitch / 4));
         Action action = mob.action();
+        if (action == Action.NONE || action == Action.DODGE) AnimationClock.reset(mob);
         if (action == Action.NONE) {
             if (mob.flight() == Flight.FALLEN) rig.clip("GET_UP")
                 .apply(0);
             if (mob.flight() == Flight.FALLING) rig.clip("HURT_TO_FALL")
                 .apply(20);
         } else if (action != Action.DODGE) {
+            float time = AnimationClock.sample(mob, action.name(), mob.frame(), partial);
             rig.clip(action.name())
-                .apply(mob.frame() + partial);
+                .apply(time);
             if (action == Action.SPIT) inflate();
-            if (action == Action.SWOOP) dive(mob, age, partial);
+            if (action == Action.SWOOP) dive(mob, age, partial, time);
         }
         double stroke = Math.PI * fold.rotateAngleX;
         float cycle = beat(

@@ -8,6 +8,7 @@ import net.minecraft.util.MathHelper;
 
 import org.lwjgl.opengl.GL11;
 
+import industries.angelic.behavioral.client.AnimationClock;
 import industries.angelic.mobrewindmm.common.entity.EntityLantern;
 
 final class LanternModel extends ModelBase {
@@ -46,7 +47,7 @@ final class LanternModel extends ModelBase {
         EntityLantern mob = (EntityLantern) entity;
         if (mob.deathTime >= 6) return;
         float partial = age - entity.ticksExisted;
-        float phase = mob.puffTick() == 0 || mob.deathTime > 0 ? 0 : mob.puffTick() - 1 + partial;
+        float phase = AnimationClock.sample(mob, "puff", mob.deathTime > 0 ? -1 : mob.puffTick() - 1, partial);
         // Two overlapping envelopes keep the crown anchored while the bell squashes and extends.
         float inflate = ramp(phase, 0, 7) - ramp(phase, 7, 10);
         float jet = ramp(phase, 7, 10) - ramp(phase, 10, 17);

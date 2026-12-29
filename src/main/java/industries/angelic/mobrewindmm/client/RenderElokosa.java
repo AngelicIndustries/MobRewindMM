@@ -14,6 +14,7 @@ import com.geckolib.renderer.base.RenderPassInfo;
 import com.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer;
 import com.geckolib.renderer.layer.builtin.TextureLayerGeoLayer;
 
+import industries.angelic.behavioral.client.AnimationClock;
 import industries.angelic.mobrewindmm.MobRewindMM;
 import industries.angelic.mobrewindmm.common.entity.EntityElokosa;
 import industries.angelic.mobrewindmm.common.entity.EntityElokosa.Action;
@@ -87,9 +88,10 @@ public final class RenderElokosa extends GeoEntityRenderer<EntityElokosa> {
             default -> a.clip;
         };
         boolean loop = a == Action.IDLE || a == Action.SIT || a == Action.AIR;
+        if (loop) AnimationClock.reset(e);
+        double t = (loop ? e.ticksExisted + partial : AnimationClock.sample(e, a.name(), e.frame(), partial)) / 20.0;
         Animation anim = model.getBakedAnimation(e, clip);
         if (anim != null) {
-            double t = ((loop ? e.ticksExisted : e.frame()) + partial) / 20.0;
             double length = Math.max(.001, anim.length());
             pose.apply(
                 AnimationProcessor.evaluate(anim, loop ? t % length : Math.min(t, length), MolangContext.EMPTY),
@@ -97,10 +99,8 @@ public final class RenderElokosa extends GeoEntityRenderer<EntityElokosa> {
         }
         if (a == Action.SCREAM) {
             Animation jaw = model.getBakedAnimation(e, "scream_jaw_only");
-            if (jaw != null) pose.apply(
-                AnimationProcessor
-                    .evaluate(jaw, Math.min(jaw.length(), (e.frame() + partial) / 20.0), MolangContext.EMPTY),
-                false);
+            if (jaw != null)
+                pose.apply(AnimationProcessor.evaluate(jaw, Math.min(jaw.length(), t), MolangContext.EMPTY), false);
         }
         float form = pose.get("whichFormController")
             .map(b -> Math.abs(b.getTranslateX()))
